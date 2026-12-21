@@ -38,7 +38,8 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
 .login-card label{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
 .login-card input[type=password]{width:100%;font:inherit;padding:10px 12px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg)}
 .login-card input[type=password]:focus{outline:2px solid var(--chart-1);outline-offset:1px}
-.login-lembrar{display:flex!important;align-items:center;gap:8px;margin:12px 0 16px!important}
+.login-lembrar{display:flex!important;align-items:center;gap:8px;margin:10px 0 6px!important}
+.login-card button[type=submit]{margin-top:10px}
 .login-card button{width:100%;font:inherit;font-weight:600;padding:10px;border:0;border-radius:var(--cds-radius);background:var(--chart-1);color:#fff;cursor:pointer}
 .login-card button:disabled{opacity:.6;cursor:wait}
 .login-erro{color:var(--color-bad);font-size:var(--cds-font-size-caption);min-height:18px;margin-top:10px}
@@ -54,7 +55,8 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
     <h1>Gestão para Resultado</h1>
     <p>Painel de gestão da carteira EP 2.2. Acesso restrito à liderança e aos gerentes de projeto.</p>
     <label for="login-senha">Senha de acesso</label>
-    <input type="password" id="login-senha" required autofocus>
+    <input type="password" id="login-senha" required autofocus autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label class="login-lembrar"><input type="checkbox" id="login-mostrar"> Mostrar senha</label>
     <label class="login-lembrar"><input type="checkbox" id="login-lembrar" checked> Manter conectado nesta aba</label>
     <button type="submit" id="login-btn">Entrar</button>
     <div class="login-erro" id="login-erro" role="alert"></div>
@@ -1313,6 +1315,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
     v.title = (D.validacao && D.validacao.checks || []).join('\n');
     window.dash.start(D);
   }
+  document.getElementById('login-mostrar').addEventListener('change', function (e) { campo.type = e.target.checked ? 'text' : 'password'; });
   document.getElementById('app-sair').addEventListener('click', function () {
     try { sessionStorage.removeItem(CHAVE); } catch (e) {}
     location.reload();
@@ -1321,7 +1324,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
     ev.preventDefault();
     erro.textContent = ''; btn.disabled = true; btn.textContent = 'Abrindo…';
     try {
-      var chave = await chaveDaSenha(campo.value);
+      var chave = await chaveDaSenha(campo.value.trim().normalize('NFC'));
       var D = await abrir(chave);
       if (document.getElementById('login-lembrar').checked) {
         try { sessionStorage.setItem(CHAVE, E.salt + '|' + para64(await crypto.subtle.exportKey('raw', chave))); } catch (e) {}
