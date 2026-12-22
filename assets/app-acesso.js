@@ -1,0 +1,310 @@
+/* Login, perfis e gestão de acessos do painel (Supabase).
+   A chave abaixo é a chave pública do projeto: ela só permite o que as regras do banco (RLS) liberam. */
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://jydigvdknvctweognlqv.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_6GgoY9tIk1rO1q__3_uF9g_bfg66FiT';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+  });
+  var PAPEL_NOME = { admin: 'Administrador', lideranca: 'Liderança', gp: 'GP' };
+  var perfil = null, dadosCarteira = null;
+
+  function $(id) { return document.getElementById(id); }
+  function mostrarTela(id) {
+    ['login-form', 'senha-form', 'sem-acesso'].forEach(function (t) { $(t).hidden = t !== id; });
+    $('login').hidden = !id;
+    $('dash-root').hidden = !!id;
+  }
+  function msg(el, texto, tipo) { el.textContent = texto || ''; el.className = el.className.replace(/\b(ok|erro)\b/g, '').trim() + (tipo ? ' ' + tipo : ''); }
+  function dataBr(s) { if (!s) return '—'; var d = String(s).slice(0, 10).split('-'); return d[2] + '/' + d[1] + '/' + d[0]; }
+  function dataHoraBr(s) {
+    if (!s) return '—';
+    try { return new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return s; }
+  }
+  async function erroDaFuncao(error) {
+    try { var j = await error.context.json(); return j.erro || j.message || error.message; } catch (e) { return error.message || 'Erro inesperado'; }
+  }
+
+  // ---------- Login ----------
+  $('login-mostrar').addEventListener('change', function (e) { $('login-senha').type = e.target.checked ? 'text' : 'password'; });
+  $('login-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var btn = $('login-btn'); btn.disabled = true; btn.textContent = 'Entrando…'; msg($('login-erro'), '');
+    var r = await sb.auth.signInWithPassword({ email: $('login-email').value.trim().toLowerCase(), password: $('login-senha').value });
+    btn.disabled = false; btn.textContent = 'Entrar';
+    if (r.error) {
+      var m = /banned|ban/i.test(r.error.message) ? 'Seu acesso está bloqueado. Fale com o administrador.' : 'E-mail ou senha incorretos.';
+      msg($('login-erro'), m); return;
+    }
+    $('login-senha').value = '';
+    entrar();
+  });
+  $('sem-acesso-sair').addEventListener('click', sair);
+  $('app-sair').addEventListener('click', sair);
+  async function sair() { await sb.auth.signOut(); location.href = location.pathname; }
+
+  // ---------- Link de acesso (criar / trocar senha) ----------
+  $('senha-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var a = $('senha-nova').value, b = $('senha-conf').value;
+    if (a.length < 10) { msg($('senha-erro'), 'A senha precisa ter pelo menos 10 caracteres.'); return; }
+    if (a !== b) { msg($('senha-erro'), 'As duas senhas não são iguais.'); return; }
+    var btn = $('senha-btn'); btn.disabled = true;
+    var r = await sb.auth.updateUser({ password: a });
+    btn.disabled = false;
+    if (r.error) { msg($('senha-erro'), /weak|short|pwned/i.test(r.error.message) ? 'Senha fraca: use letras, números e símbolos.' : 'Não foi possível salvar a senha. Peça um novo link ao administrador.'); return; }
+    $('senha-nova').value = ''; $('senha-conf').value = '';
+    await sb.rpc('registrar_acesso', { p_evento: 'senha_definida', p_detalhe: 'Senha criada pelo link de acesso' });
+    history.replaceState(null, '', location.pathname);
+    entrar();
+  });
+
+  // ---------- Entrada no painel ----------
+  async function entrar() {
+    var p = await sb.rpc('meu_perfil');
+    if (p.error || !p.data || !p.data.length) { mostrarTela('sem-acesso'); return; }
+    perfil = p.data[0];
+    var res = await Promise.all([
+      sb.from('cargas').select('data_base, projetos, frentes, verificacoes, quando, carregado_por').order('quando', { ascending: false }).limit(1),
+      sb.from('projetos').select('dados').range(0, 9999),
+      sb.from('frentes').select('dados').range(0, 19999)
+    ]);
+    var carga = res[0].data && res[0].data[0];
+    var projetos = (res[1].data || []).map(function (r) { return r.dados; });
+    var frentes = (res[2].data || []).map(function (r) { return r.dados; });
+    dadosCarteira = { projetos: projetos };
+    var D = {
+      meta: { data_base: carga ? carga.data_base : null, total_projetos: projetos.length, total_frentes: frentes.length },
+      validacao: { ok: !!carga, checks: carga && carga.verificacoes ? carga.verificacoes : [] },
+      projetos: projetos, frentes: frentes
+    };
+    mostrarTela(null);
+    $('st-user').textContent = perfil.nome + ' · ' + (PAPEL_NOME[perfil.papel] || perfil.papel) + (perfil.papel === 'gp' ? ' (sua carteira)' : '');
+    $('st-base').textContent = carga
+      ? 'Data-base: ' + dataBr(carga.data_base) + ' · ' + projetos.length + ' projetos · ' + frentes.length + ' frentes'
+      : 'Nenhum dado carregado ainda';
+    $('st-val').className = carga ? 'app-ok' : 'app-bad';
+    $('st-val').textContent = carga ? 'Dados conferidos' : (perfil.papel === 'admin' ? 'Carregue o JSON do dia em Gestão de acessos' : 'Aguardando a primeira carga de dados');
+    if (perfil.papel === 'admin') $('tab-acessos').hidden = false;
+    window.dash.start(D);
+    sb.rpc('registrar_acesso', { p_evento: 'abriu_painel', p_detalhe: PAPEL_NOME[perfil.papel] });
+    if (perfil.papel === 'admin') {
+      var aba = document.querySelector('.gp-tab[data-tab="acessos"]');
+      aba.addEventListener('click', carregarAdmin);
+      if (!carga && window.GP_showTab) { window.GP_showTab('acessos'); carregarAdmin(); }
+    }
+  }
+
+  // ---------- Administração ----------
+  var usuarios = [];
+  async function carregarAdmin() {
+    if (!perfil || perfil.papel !== 'admin') return;
+    var desde = new Date(Date.now() - 7 * 864e5).toISOString();
+    var r = await Promise.all([
+      sb.from('autorizados').select('*').order('nome'),
+      sb.from('acessos').select('quando, email, evento, detalhe').order('quando', { ascending: false }).limit(200),
+      sb.from('acessos').select('id', { count: 'exact', head: true }).eq('evento', 'abriu_painel').gte('quando', desde),
+      sb.from('cargas').select('data_base, quando, carregado_por, projetos, frentes').order('quando', { ascending: false }).limit(1)
+    ]);
+    usuarios = r[0].data || [];
+    $('ac-ativos').textContent = usuarios.filter(function (u) { return u.ativo && u.user_id; }).length;
+    $('ac-aguardando').textContent = usuarios.filter(function (u) { return u.ativo && !u.user_id; }).length;
+    $('ac-bloqueados').textContent = usuarios.filter(function (u) { return !u.ativo; }).length;
+    $('ac-7d').textContent = r[2].count == null ? '—' : r[2].count;
+    var c = r[3].data && r[3].data[0];
+    $('ac-carga').textContent = c ? dataBr(c.data_base) : 'nenhuma';
+    $('ac-carga-n').textContent = c ? 'carregada em ' + dataHoraBr(c.quando) + ' · ' + c.projetos + ' projetos' : 'carregue o JSON do dia ao lado';
+    desenharUsuarios();
+    desenharLog(r[1].data || []);
+    preencherGps();
+  }
+
+  function td(tr, conteudo) { var c = document.createElement('td'); if (conteudo instanceof Node) c.appendChild(conteudo); else c.textContent = conteudo == null ? '—' : conteudo; tr.appendChild(c); return c; }
+  function botao(texto, fn, perigo) { var b = document.createElement('button'); b.type = 'button'; b.textContent = texto; if (perigo) b.className = 'perigo'; b.addEventListener('click', fn); return b; }
+
+  function desenharUsuarios() {
+    var tb = $('ac-usuarios'); tb.replaceChildren();
+    if (!usuarios.length) { var tr = document.createElement('tr'); var c = td(tr, 'Nenhum usuário.'); c.colSpan = 7; tb.appendChild(tr); return; }
+    usuarios.forEach(function (u) {
+      var tr = document.createElement('tr');
+      td(tr, u.nome); td(tr, u.email); td(tr, PAPEL_NOME[u.papel] || u.papel); td(tr, u.papel === 'gp' ? u.gp_nome : 'Toda a carteira');
+      var sit = document.createElement('span');
+      if (!u.ativo) { sit.className = 'ac-sit bloqueado'; sit.textContent = 'Bloqueado'; }
+      else if (!u.user_id) { sit.className = 'ac-sit aguardando'; sit.textContent = 'Aguardando 1º acesso'; }
+      else { sit.className = 'ac-sit ativo'; sit.textContent = 'Ativo'; }
+      td(tr, sit);
+      td(tr, u.ultimo_acesso ? dataHoraBr(u.ultimo_acesso) : 'nunca');
+      var ac = document.createElement('div'); ac.className = 'ac-acoes';
+      ac.appendChild(botao('Editar', function () { editar(u); }));
+      if (u.ativo) ac.appendChild(botao(u.user_id ? 'Link de nova senha' : 'Link de 1º acesso', function () { gerarLink(u); }));
+      if (u.email !== perfil.email) {
+        ac.appendChild(botao(u.ativo ? 'Bloquear' : 'Reativar', function () { alternar(u); }, u.ativo));
+        ac.appendChild(botao('Remover', function () { remover(u); }, true));
+      }
+      td(tr, ac);
+      tb.appendChild(tr);
+    });
+  }
+
+  function desenharLog(linhas) {
+    var nomes = {};
+    usuarios.forEach(function (u) { nomes[u.email] = u.nome; });
+    var EV = { abriu_painel: 'Abriu o painel', senha_definida: 'Criou a senha', carga_dados: 'Carregou dados', usuario_criado: 'Liberou usuário',
+      usuario_alterado: 'Alterou usuário', usuario_removido: 'Removeu usuário', link_gerado: 'Gerou link de acesso', primeiro_acesso: 'Primeiro acesso' };
+    var tb = $('ac-log'); tb.replaceChildren();
+    if (!linhas.length) { var tr0 = document.createElement('tr'); var c = td(tr0, 'Sem eventos ainda.'); c.colSpan = 4; tb.appendChild(tr0); return; }
+    linhas.forEach(function (l) {
+      var tr = document.createElement('tr');
+      td(tr, dataHoraBr(l.quando)); td(tr, nomes[l.email] || l.email); td(tr, EV[l.evento] || l.evento); td(tr, l.detalhe);
+      tb.appendChild(tr);
+    });
+  }
+
+  function preencherGps() {
+    var sel = $('ac-gp'), atual = sel.value;
+    var gps = {};
+    (dadosCarteira && dadosCarteira.projetos || []).forEach(function (p) { if (p.gp) gps[p.gp] = true; });
+    usuarios.forEach(function (u) { if (u.gp_nome) gps[u.gp_nome] = true; });
+    var lista = Object.keys(gps).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
+    sel.replaceChildren(new Option('Escolha o GP…', ''));
+    lista.forEach(function (g) { sel.appendChild(new Option(g, g)); });
+    sel.value = atual || '';
+    atualizarGpVisivel();
+  }
+  function atualizarGpVisivel() { $('ac-gp-wrap').hidden = $('ac-papel').value !== 'gp'; }
+  $('ac-papel').addEventListener('change', atualizarGpVisivel);
+
+  function limparForm() {
+    $('ac-form').reset(); $('ac-email').disabled = false; $('ac-ativo').checked = true;
+    $('ac-form-titulo').textContent = 'Adicionar usuário'; $('ac-cancelar').hidden = true; atualizarGpVisivel();
+  }
+  function editar(u) {
+    $('ac-nome').value = u.nome; $('ac-email').value = u.email; $('ac-email').disabled = true;
+    $('ac-papel').value = u.papel; $('ac-gp').value = u.gp_nome || ''; $('ac-ativo').checked = u.ativo;
+    $('ac-form-titulo').textContent = 'Editar ' + u.nome; $('ac-cancelar').hidden = false; atualizarGpVisivel();
+    msg($('ac-form-msg'), ''); $('card_usuario_form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('ac-cancelar').addEventListener('click', function () { limparForm(); msg($('ac-form-msg'), ''); });
+
+  async function chamar(corpo) {
+    var r = await sb.functions.invoke('admin-usuarios', { body: corpo });
+    if (r.error) return { erro: await erroDaFuncao(r.error) };
+    return r.data;
+  }
+  $('ac-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var corpo = { acao: 'salvar', email: $('ac-email').value.trim().toLowerCase(), nome: $('ac-nome').value.trim(),
+      papel: $('ac-papel').value, gp_nome: $('ac-papel').value === 'gp' ? $('ac-gp').value : null, ativo: $('ac-ativo').checked };
+    $('ac-salvar').disabled = true;
+    var r = await chamar(corpo);
+    $('ac-salvar').disabled = false;
+    if (r.erro) { msg($('ac-form-msg'), r.erro, 'erro'); return; }
+    msg($('ac-form-msg'), 'Salvo. ' + (corpo.ativo ? 'Agora gere o link de acesso na tabela e envie à pessoa.' : 'Acesso bloqueado.'), 'ok');
+    limparForm(); carregarAdmin();
+  });
+
+  async function gerarLink(u) {
+    var r = await chamar({ acao: 'gerar_link', email: u.email });
+    if (r.erro) { alert(r.erro); return; }
+    var url = location.origin + location.pathname + '?acesso=' + encodeURIComponent(r.token_hash) + '&tipo=' + r.tipo;
+    $('ac-link-titulo').textContent = (r.tipo === 'invite' ? 'Link de primeiro acesso de ' : 'Link de nova senha de ') + u.nome;
+    $('ac-link-url').value = url; $('ac-link').hidden = false;
+    $('ac-link').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    carregarAdmin();
+  }
+  $('ac-link-copiar').addEventListener('click', async function () {
+    var campo = $('ac-link-url'); campo.select();
+    try { await navigator.clipboard.writeText(campo.value); this.textContent = 'Copiado!'; } catch (e) { document.execCommand('copy'); this.textContent = 'Copiado!'; }
+    var b = this; setTimeout(function () { b.textContent = 'Copiar link'; }, 2000);
+  });
+  async function alternar(u) {
+    if (u.ativo && !confirm('Bloquear o acesso de ' + u.nome + '? A pessoa sai do painel na hora.')) return;
+    var r = await chamar({ acao: 'salvar', email: u.email, nome: u.nome, papel: u.papel, gp_nome: u.gp_nome, ativo: !u.ativo });
+    if (r.erro) { alert(r.erro); return; }
+    carregarAdmin();
+  }
+  async function remover(u) {
+    if (!confirm('Remover ' + u.nome + ' do painel? A conta e a senha dela são apagadas. O registro de acessos continua.')) return;
+    var r = await chamar({ acao: 'remover', email: u.email });
+    if (r.erro) { alert(r.erro); return; }
+    carregarAdmin();
+  }
+
+  // ---------- Carga do JSON do dia ----------
+  var cargaPronta = null;
+  var CAMPOS_P = ['id', 'projeto', 'fase', 'gp', 'horas_planejadas', 'horas_apontadas', 'pct_consumo', 'apontadas_fat', 'apontadas_nfat', 'data_golive', 'status_golive'];
+  var CAMPOS_F = ['id', 'frente', 'projeto', 'fase_frente', 'horas_planejadas', 'horas_apontadas', 'pct_consumo', 'saldo_horas_fat'];
+  function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+
+  $('ac-arquivos').addEventListener('change', async function (ev) {
+    cargaPronta = null; $('ac-publicar').disabled = true; msg($('ac-carga-msg'), '');
+    var ul = $('ac-checks'); ul.replaceChildren();
+    var add = function (t, ok) { var li = document.createElement('li'); li.className = ok ? 'ok' : 'erro'; li.textContent = t; ul.appendChild(li); };
+    var partes = [], erros = 0;
+    for (var i = 0; i < ev.target.files.length; i++) {
+      var f = ev.target.files[i];
+      try { var j = JSON.parse(await f.text()); if (!j.meta || !j.projetos) throw new Error('sem meta/projetos'); partes.push(j); }
+      catch (e) { add(f.name + ': não é um JSON válido do painel', false); erros++; }
+    }
+    if (!partes.length) return;
+    var base = partes.map(function (p) { return p.meta.data_base; }).sort().pop();
+    var doDia = partes.filter(function (p) { return p.meta.data_base === base; });
+    var total = doDia[0].meta.total_partes, nums = doDia.map(function (p) { return p.meta.parte; }).sort(function (a, b) { return a - b; });
+    var esperado = []; for (var k = 1; k <= total; k++) esperado.push(k);
+    var completo = nums.length === total && nums.join() === esperado.join();
+    add('Data-base ' + dataBr(base) + ': partes ' + nums.join(', ') + ' de ' + total, completo); if (!completo) erros++;
+    var meta = doDia[0].meta, P = [], F = [];
+    doDia.forEach(function (p) { P = P.concat(p.projetos || []); F = F.concat(p.frentes || []); });
+    var okP = P.length === meta.total_projetos; add(P.length + ' projetos (o JSON informa ' + meta.total_projetos + ')', okP); if (!okP) erros++;
+    var okF = F.length === meta.total_frentes; add(F.length + ' frentes (o JSON informa ' + meta.total_frentes + ')', okF); if (!okF) erros++;
+    var nomes = {}, dup = 0; P.forEach(function (p) { if (nomes[p.projeto]) dup++; nomes[p.projeto] = true; });
+    add(dup ? dup + ' projetos repetidos' : 'Nenhum projeto repetido', !dup); if (dup) erros++;
+    var orf = F.filter(function (f) { return !nomes[f.projeto]; }).length;
+    add(orf ? orf + ' frentes sem projeto correspondente' : 'Todas as frentes pertencem a um projeto', !orf); if (orf) erros++;
+    var falt = P.filter(function (p) { return CAMPOS_P.some(function (c) { return !(c in p); }); }).length + F.filter(function (f) { return CAMPOS_F.some(function (c) { return !(c in f); }); }).length;
+    add(falt ? falt + ' registros com campos faltando' : 'Todos os campos presentes', !falt); if (falt) erros++;
+    var soma = P.filter(function (p) { return Math.abs(num(p.apontadas_fat) + num(p.apontadas_nfat) - num(p.horas_apontadas)) > 1; }).length;
+    add(soma ? soma + ' projetos com faturáveis + não faturáveis ≠ apontadas' : 'Horas faturáveis + não faturáveis batem com o apontado', !soma); if (soma) erros++;
+    var texto = P.filter(function (p) { return ['horas_planejadas', 'horas_apontadas', 'pct_consumo'].some(function (c) { return typeof p[c] === 'string'; }); }).length;
+    add(texto ? texto + ' projetos com números vindos como texto' : 'Números no formato correto', !texto); if (texto) erros++;
+    var antes = P.length; P = P.filter(function (p) { return num(p.horas_totais) < 999999; });
+    if (antes !== P.length) add((antes - P.length) + ' projetos internos removidos', true);
+    if (erros) { msg($('ac-carga-msg'), 'Corrija os itens marcados com ✗ antes de publicar.', 'erro'); return; }
+    var verificacoes = Array.prototype.map.call(ul.children, function (li) { return li.textContent; });
+    cargaPronta = { meta: { data_base: base, total_projetos: P.length, total_frentes: F.length, gerado_em: meta.gerado_em }, verificacoes: verificacoes, projetos: P, frentes: F };
+    $('ac-publicar').disabled = false;
+    msg($('ac-carga-msg'), 'Tudo certo. Publicar substitui a carteira atual pela de ' + dataBr(base) + '.', 'ok');
+  });
+  $('ac-publicar').addEventListener('click', async function () {
+    if (!cargaPronta) return;
+    this.disabled = true; msg($('ac-carga-msg'), 'Publicando…');
+    var r = await sb.rpc('carregar_carteira', { p: cargaPronta });
+    if (r.error) { this.disabled = false; msg($('ac-carga-msg'), 'Falhou: ' + r.error.message, 'erro'); return; }
+    msg($('ac-carga-msg'), 'Publicado: ' + r.data.projetos + ' projetos e ' + r.data.frentes + ' frentes de ' + dataBr(r.data.data_base) + '. Recarregando o painel…', 'ok');
+    setTimeout(function () { location.reload(); }, 1500);
+  });
+
+  // ---------- Início ----------
+  (async function () {
+    var q = new URLSearchParams(location.search);
+    var token = q.get('acesso');
+    if (token) {
+      var tipo = q.get('tipo') === 'invite' ? 'invite' : 'recovery';
+      await sb.auth.signOut();
+      var v = await sb.auth.verifyOtp({ token_hash: token, type: tipo });
+      if (v.error) {
+        history.replaceState(null, '', location.pathname);
+        mostrarTela('login-form');
+        msg($('login-erro'), 'Este link de acesso é inválido ou já foi usado. Peça um novo ao administrador.');
+        return;
+      }
+      $('senha-quem').textContent = (tipo === 'invite' ? 'Bem-vindo(a)! ' : '') + 'Defina a senha de ' + (v.data.user && v.data.user.email || 'sua conta') + ' para entrar no painel.';
+      mostrarTela('senha-form');
+      return;
+    }
+    var s = await sb.auth.getSession();
+    if (s.data && s.data.session) entrar(); else mostrarTela('login-form');
+  })();
+})();

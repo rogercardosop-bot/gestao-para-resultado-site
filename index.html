@@ -36,7 +36,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
 .login-card h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:26px;margin:0 0 4px}
 .login-card p{margin:0 0 20px;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.5}
 .login-card label{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
-.login-card input[type=password]{width:100%;font:inherit;padding:10px 12px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg)}
+.login-card input[type=password],.login-card input[type=email],.login-card input.login-input{width:100%;font:inherit;padding:10px 12px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg)}
 .login-card input[type=password]:focus{outline:2px solid var(--chart-1);outline-offset:1px}
 .login-lembrar{display:flex!important;align-items:center;gap:8px;margin:10px 0 6px!important}
 .login-card button[type=submit]{margin-top:10px}
@@ -45,29 +45,46 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
 .login-erro{color:var(--color-bad);font-size:var(--cds-font-size-caption);min-height:18px;margin-top:10px}
 .login-rodape{margin-top:18px;font-size:11px;color:var(--color-fg-muted)}
 </style>
-<script src="data/painel_data.enc.js"></script>
 <script src="assets/d3.v7.min.js"></script>
 <script src="assets/painel-runtime.js"></script>
+<script src="assets/supabase.min.js"></script>
 </head>
 <body>
 <main class="login" id="login">
-  <form class="login-card" id="login-form" autocomplete="off">
+  <form class="login-card" id="login-form" autocomplete="on">
     <h1>Gestão para Resultado</h1>
-    <p>Painel de gestão da carteira EP 2.2. Acesso restrito à liderança e aos gerentes de projeto.</p>
-    <label for="login-senha">Senha de acesso</label>
-    <input type="password" id="login-senha" required autofocus autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p>Painel de gestão da carteira EP 2.2. Acesso restrito a pessoas liberadas pelo administrador.</p>
+    <label for="login-email">E-mail corporativo</label>
+    <input type="email" id="login-email" class="login-input" required autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label for="login-senha" style="margin-top:12px">Senha</label>
+    <input type="password" id="login-senha" required autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
     <label class="login-lembrar"><input type="checkbox" id="login-mostrar"> Mostrar senha</label>
-    <label class="login-lembrar"><input type="checkbox" id="login-lembrar" checked> Manter conectado nesta aba</label>
     <button type="submit" id="login-btn">Entrar</button>
     <div class="login-erro" id="login-erro" role="alert"></div>
-    <div class="login-rodape" id="login-rodape"></div>
+    <div class="login-rodape">Primeiro acesso ou esqueceu a senha? Peça ao administrador um link de acesso.</div>
   </form>
+  <form class="login-card" id="senha-form" hidden autocomplete="off">
+    <h1>Crie sua senha</h1>
+    <p id="senha-quem">Defina a senha que você vai usar para entrar no painel.</p>
+    <label for="senha-nova">Nova senha (mínimo 10 caracteres)</label>
+    <input type="password" id="senha-nova" required minlength="10" autocomplete="new-password">
+    <label for="senha-conf" style="margin-top:12px">Repita a senha</label>
+    <input type="password" id="senha-conf" required minlength="10" autocomplete="new-password">
+    <button type="submit" id="senha-btn" style="margin-top:16px">Salvar senha e entrar</button>
+    <div class="login-erro" id="senha-erro" role="alert"></div>
+  </form>
+  <div class="login-card" id="sem-acesso" hidden>
+    <h1>Acesso não liberado</h1>
+    <p id="sem-acesso-msg">Sua conta existe, mas não está liberada para o painel. Fale com o administrador.</p>
+    <button type="button" id="sem-acesso-sair">Sair</button>
+  </div>
 </main>
 <div id="dash-root" hidden>
 <div class="app-status" id="app-status">
   <span><b>Gestão para Resultado</b> · Carteira EP 2.2</span>
   <span id="st-base"></span>
   <span id="st-val"></span>
+  <span id="st-user"></span>
   <button type="button" class="app-sair" id="app-sair">Sair</button>
 </div>
 <style>
@@ -122,6 +139,24 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
 .gp-hc:disabled{cursor:default}
 .gp-hc.tot{font-weight:var(--cds-font-weight-medium)}
 .gp-hc:focus-visible{outline:2px solid var(--color-fg)}
+.ac-form{display:flex;flex-direction:column;gap:10px}
+.ac-form label{display:flex;flex-direction:column;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ac-form label.inline{flex-direction:row;align-items:center;gap:8px}
+.ac-form .gp-input,.ac-form .dash-select{width:100%;min-width:0}
+.ac-botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ac-primario{background:var(--chart-1)!important;color:#fff!important;border-color:var(--chart-1)!important}
+.ac-msg{font-size:var(--cds-font-size-caption);min-height:18px;margin-top:6px}
+.ac-msg.ok{color:var(--color-ok)}.ac-msg.erro{color:var(--color-bad)}
+.ac-link{margin-top:16px;padding:12px;border:1px dashed var(--chart-1);border-radius:var(--cds-radius);display:flex;flex-direction:column;gap:8px}
+.ac-link .gp-input{width:100%}
+.ac-checks{list-style:none;padding:0;margin:10px 0;font-size:var(--cds-font-size-caption);line-height:1.6}
+.ac-checks li.ok::before{content:"✓ ";color:var(--color-ok)}
+.ac-checks li.erro::before{content:"✗ ";color:var(--color-bad)}
+.ac-acoes{display:flex;gap:4px;flex-wrap:wrap}
+.ac-acoes button{font:inherit;font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);cursor:pointer;white-space:nowrap}
+.ac-acoes button.perigo{color:var(--color-bad)}
+.ac-sit{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.ac-sit.ativo{color:var(--color-ok)}.ac-sit.aguardando{color:var(--color-warn)}.ac-sit.bloqueado{color:var(--color-bad)}
 .gp-tablewrap{overflow-x:auto}
 .gp-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
 .gp-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
@@ -180,6 +215,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
     <button class="gp-tab" role="tab" data-tab="gps" aria-selected="false">Por GP</button>
     <button class="gp-tab" role="tab" data-tab="frentes" aria-selected="false">Frentes</button>
     <button class="gp-tab" role="tab" data-tab="faturavel" aria-selected="false">Faturável × não faturável</button>
+    <button class="gp-tab" role="tab" data-tab="acessos" aria-selected="false" id="tab-acessos" hidden>Gestão de acessos</button>
   </nav>
 
   <!-- VISÃO GERAL -->
@@ -436,6 +472,81 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
             <th data-field="tipo_cobranca">Cobrança</th>
           </tr></thead>
           <tbody data-draw="top_nfat"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- GESTÃO DE ACESSOS (só administrador) -->
+  <section class="gp-sec" id="acessos" hidden>
+    <div class="gp-tiles">
+      <div class="gp-card gp-tile"><div class="gp-k">Usuários ativos</div><div class="gp-v" id="ac-ativos">—</div><div class="gp-n">com senha criada</div></div>
+      <div class="gp-card gp-tile is-warn"><div class="gp-k">Aguardando 1º acesso</div><div class="gp-v" id="ac-aguardando">—</div><div class="gp-n">liberados, sem senha</div></div>
+      <div class="gp-card gp-tile is-bad"><div class="gp-k">Bloqueados</div><div class="gp-v" id="ac-bloqueados">—</div><div class="gp-n">sem acesso ao painel</div></div>
+      <div class="gp-card gp-tile"><div class="gp-k">Acessos em 7 dias</div><div class="gp-v" id="ac-7d">—</div><div class="gp-n">aberturas do painel</div></div>
+      <div class="gp-card gp-tile"><div class="gp-k">Última carga de dados</div><div class="gp-v" id="ac-carga" style="font-size:20px">—</div><div class="gp-n" id="ac-carga-n">—</div></div>
+    </div>
+
+    <div class="gp-card" id="card_usuarios">
+      <h3>Usuários</h3>
+      <p class="gp-sub">Quem pode entrar no painel e o que vê. GP vê só a própria carteira; liderança e administrador veem tudo. Para a pessoa criar a senha, gere o link de acesso e envie a ela pelo Slack.</p>
+      <div class="gp-tablewrap">
+        <table class="gp-table" aria-label="Usuários do painel">
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Carteira (GP)</th><th>Situação</th><th>Último acesso</th><th>Ações</th></tr></thead>
+          <tbody id="ac-usuarios"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="gp-two">
+      <div class="gp-card" id="card_usuario_form">
+        <h3 id="ac-form-titulo">Adicionar usuário</h3>
+        <p class="gp-sub">Para alterar alguém, clique em Editar na tabela acima.</p>
+        <form id="ac-form" class="ac-form" autocomplete="off">
+          <label>Nome<input class="gp-input" id="ac-nome" required></label>
+          <label>E-mail corporativo<input class="gp-input" id="ac-email" type="email" required autocapitalize="off" spellcheck="false"></label>
+          <label>Perfil
+            <select class="dash-select" id="ac-papel">
+              <option value="gp">GP — vê só a própria carteira</option>
+              <option value="lideranca">Liderança — vê tudo</option>
+              <option value="admin">Administrador — vê tudo e gerencia acessos</option>
+            </select>
+          </label>
+          <label id="ac-gp-wrap">Carteira (GP)
+            <select class="dash-select" id="ac-gp"></select>
+          </label>
+          <label class="inline"><input type="checkbox" id="ac-ativo" checked> Acesso liberado</label>
+          <div class="ac-botoes">
+            <button type="submit" class="gp-btn ac-primario" id="ac-salvar">Salvar</button>
+            <button type="button" class="gp-btn" id="ac-cancelar" hidden>Cancelar edição</button>
+          </div>
+          <div class="ac-msg" id="ac-form-msg" role="status"></div>
+        </form>
+        <div class="ac-link" id="ac-link" hidden>
+          <div><b id="ac-link-titulo">Link de acesso</b></div>
+          <input class="gp-input" id="ac-link-url" readonly>
+          <div class="ac-botoes"><button type="button" class="gp-btn ac-primario" id="ac-link-copiar">Copiar link</button></div>
+          <div class="gp-muted">Uso único, vale por 24 horas. Envie por mensagem direta no Slack. Ao abrir, a pessoa cria a própria senha.</div>
+        </div>
+      </div>
+
+      <div class="gp-card" id="card_carga">
+        <h3>Atualizar dados da carteira</h3>
+        <p class="gp-sub">Selecione todas as partes do JSON do dia gerado pelo Slack (painel_ep22_AAAA-MM-DD_parteXdeN.json). O painel confere tudo antes de publicar.</p>
+        <input type="file" id="ac-arquivos" accept=".json,application/json" multiple class="gp-input">
+        <ul class="ac-checks" id="ac-checks"></ul>
+        <div class="ac-botoes"><button type="button" class="gp-btn ac-primario" id="ac-publicar" disabled>Publicar dados</button></div>
+        <div class="ac-msg" id="ac-carga-msg" role="status"></div>
+      </div>
+    </div>
+
+    <div class="gp-card" id="card_log">
+      <h3>Registro de acessos</h3>
+      <p class="gp-sub">Últimos 200 eventos: entradas no painel, criação de senha, cargas de dados e mudanças de acesso.</p>
+      <div class="gp-tablewrap">
+        <table class="gp-table" aria-label="Registro de acessos">
+          <thead><tr><th>Quando</th><th>Quem</th><th>Evento</th><th>Detalhe</th></tr></thead>
+          <tbody id="ac-log"></tbody>
         </table>
       </div>
     </div>
@@ -1282,72 +1393,8 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
 })();
 </script>
 
-<script>
-(function(){
-  var E = window.PAINEL_ENC;
-  var CHAVE = 'gpr-painel-chave';
-  var form = document.getElementById('login-form'), campo = document.getElementById('login-senha');
-  var erro = document.getElementById('login-erro'), btn = document.getElementById('login-btn');
-  var rod = document.getElementById('login-rodape');
-  function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
-  function para64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
-  if (!E) { erro.textContent = 'Dados do painel não encontrados. Aguarde a próxima atualização.'; btn.disabled = true; return; }
-  if (!window.crypto || !crypto.subtle) { erro.textContent = 'Este navegador não permite abrir o painel. Use Chrome, Edge ou Firefox atualizados.'; btn.disabled = true; return; }
-  rod.textContent = 'Dados de ' + (E.data_base || '').split('-').reverse().join('/') + '.';
 
-  async function chaveDaSenha(senha) {
-    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
-    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(E.salt), iterations: E.iter, hash: 'SHA-256' }, base,
-      { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
-  }
-  async function abrir(chave) {
-    var txt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(E.iv) }, chave, b64(E.data));
-    return JSON.parse(new TextDecoder().decode(txt));
-  }
-  function mostrar(D) {
-    document.getElementById('login').hidden = true;
-    document.getElementById('dash-root').hidden = false;
-    var b = document.getElementById('st-base'), v = document.getElementById('st-val');
-    var dt = D.meta.data_base ? D.meta.data_base.split('-').reverse().join('/') : '—';
-    b.textContent = 'Data-base: ' + dt + ' · ' + D.meta.total_projetos + ' projetos · ' + D.meta.total_frentes + ' frentes';
-    v.className = D.validacao && D.validacao.ok ? 'app-ok' : 'app-bad';
-    v.textContent = D.validacao && D.validacao.ok ? 'Dados conferidos' : 'Dados com falha na conferência';
-    v.title = (D.validacao && D.validacao.checks || []).join('\n');
-    window.dash.start(D);
-  }
-  document.getElementById('login-mostrar').addEventListener('change', function (e) { campo.type = e.target.checked ? 'text' : 'password'; });
-  document.getElementById('app-sair').addEventListener('click', function () {
-    try { sessionStorage.removeItem(CHAVE); } catch (e) {}
-    location.reload();
-  });
-  form.addEventListener('submit', async function (ev) {
-    ev.preventDefault();
-    erro.textContent = ''; btn.disabled = true; btn.textContent = 'Abrindo…';
-    try {
-      var chave = await chaveDaSenha(campo.value.trim().normalize('NFC'));
-      var D = await abrir(chave);
-      if (document.getElementById('login-lembrar').checked) {
-        try { sessionStorage.setItem(CHAVE, E.salt + '|' + para64(await crypto.subtle.exportKey('raw', chave))); } catch (e) {}
-      }
-      campo.value = '';
-      mostrar(D);
-    } catch (e) {
-      erro.textContent = 'Senha incorreta.';
-      btn.disabled = false; btn.textContent = 'Entrar'; campo.select();
-    }
-  });
-  (async function () {
-    try {
-      var salvo = sessionStorage.getItem(CHAVE);
-      if (!salvo) return;
-      var p = salvo.split('|');
-      if (p[0] !== E.salt) { sessionStorage.removeItem(CHAVE); return; }
-      var chave = await crypto.subtle.importKey('raw', b64(p[1]), 'AES-GCM', false, ['decrypt']);
-      mostrar(await abrir(chave));
-    } catch (e) { try { sessionStorage.removeItem(CHAVE); } catch (x) {} }
-  })();
-})();
-</script>
 </div>
+<script src="assets/app-acesso.js"></script>
 </body>
 </html>
