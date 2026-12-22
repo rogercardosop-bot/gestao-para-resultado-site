@@ -28,7 +28,13 @@
   }
 
   // ---------- Login ----------
-  $('login-mostrar').addEventListener('change', function (e) { $('login-senha').type = e.target.checked ? 'text' : 'password'; });
+  $('login-mostrar').addEventListener('click', function () {
+    var ver = $('login-senha').type === 'password';
+    $('login-senha').type = ver ? 'text' : 'password';
+    this.textContent = ver ? 'Ocultar' : 'Mostrar';
+    this.setAttribute('aria-label', ver ? 'Ocultar senha' : 'Mostrar senha');
+  });
+  $('login-esqueci').addEventListener('click', function () { $('login-info').hidden = false; });
   $('login-form').addEventListener('submit', async function (ev) {
     ev.preventDefault();
     var btn = $('login-btn'); btn.disabled = true; btn.textContent = 'Entrando…'; msg($('login-erro'), '');
@@ -81,9 +87,12 @@
       projetos: projetos, frentes: frentes
     };
     mostrarTela(null);
-    $('st-user').textContent = perfil.nome + ' · ' + (PAPEL_NOME[perfil.papel] || perfil.papel) + (perfil.papel === 'gp' ? ' (sua carteira)' : '');
+    $('st-nome').textContent = perfil.nome;
+    $('st-user').textContent = PAPEL_NOME[perfil.papel] || perfil.papel;
+    $('st-avatar').textContent = String(perfil.nome || perfil.email || '?').trim().split(/\s+/).filter(Boolean).map(function (p, i, a) { return i === 0 || i === a.length - 1 ? p[0] : ''; }).join('').toUpperCase().slice(0, 2);
+    $('st-escopo').textContent = perfil.papel === 'gp' ? '· sua carteira (' + perfil.gp_nome + ')' : '· carteira completa';
     $('st-base').textContent = carga
-      ? 'Data-base: ' + dataBr(carga.data_base) + ' · ' + projetos.length + ' projetos · ' + frentes.length + ' frentes'
+      ? 'Data-base ' + dataBr(carga.data_base) + ' · ' + projetos.length + ' projetos e ' + frentes.length + ' frentes'
       : 'Nenhum dado carregado ainda';
     $('st-val').className = carga ? 'app-ok' : 'app-bad';
     $('st-val').textContent = carga ? 'Dados conferidos' : (perfil.papel === 'admin' ? 'Carregue o JSON do dia em Gestão de acessos' : 'Aguardando a primeira carga de dados');

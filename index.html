@@ -4,46 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestão para Resultado — Carteira EP 2.2</title>
+<link rel="icon" href="assets/marca/favicon.png" type="image/png">
 <style>
+@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/bebas-neue-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Carlito";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/carlito-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Carlito";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/carlito-latin-700-normal.woff2) format("woff2")}
+/* Identidade MaestrAI · LG (mesmos tokens do Cronograma de Implantação) */
 :root{
-  --color-fg:#1d1d1f;--color-fg-muted:#5f6368;--color-bg:#ffffff;--color-panel:#f7f7f8;--color-border-line:#e3e3e6;
-  --color-ok:#1e8e3e;--color-warn:#c77700;--color-bad:#d93025;
-  --font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
-  --cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:16px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
-  --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-gap-xl:32px;--cds-pad-lg:16px;--cds-radius:10px;
-  --cds-chart-grid:#ececef;--cds-chart-axis:#b9bbc0;--cds-chart-reference:#8a8d93;--cds-chart-status-critical:#d93025;
-  --cds-text-secondary:#5f6368;--cds-surface-popover:#ffffff;--cds-border:#dadce0;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.14);
-  --chart-1:#3b6fd8;--chart-2:#1f9e89;--chart-3:#8a5cd6;--chart-4:#e08a1e;--chart-5:#c2417b;--chart-6:#6b7a8f;
+  --marinho:#06123F;--marinho-fundo:#020B33;--azul:#2253CC;--azul-claro:#6E9BEA;--ouro:#F7A41A;
+  --tinta:#06123F;--tinta-2:#3C4766;--tinta-mudo:#5F6880;--linha:#DCE1EA;
+  --superficie:#EEF1F6;--superficie-2:#F8F9FC;--superficie-3:#F4F6FA;
+  --fonte-titulo:"Bebas Neue",Impact,"Arial Narrow",sans-serif;--fonte-texto:Calibri,Carlito,system-ui,sans-serif;
+  --color-fg:#06123F;--color-fg-muted:#5F6880;--color-bg:#ffffff;--color-panel:#ffffff;--color-border-line:#DCE1EA;
+  --color-ok:#1E7F52;--color-warn:#B86E00;--color-bad:#B42318;
+  --font-anthropic-sans:var(--fonte-texto);--font-anthropic-serif:var(--fonte-titulo);
+  --cds-font-size-caption:12.5px;--cds-font-size-body:14px;--cds-font-size-heading:19px;--cds-font-size-title:34px;--cds-font-weight-medium:700;
+  --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:18px;--cds-gap-xl:32px;--cds-pad-lg:20px;--cds-radius:12px;
+  --cds-chart-grid:#EEF1F6;--cds-chart-axis:#C9D1E0;--cds-chart-reference:#5F6880;--cds-chart-status-critical:#B42318;
+  --cds-text-secondary:#5F6880;--cds-surface-popover:#ffffff;--cds-border:#DCE1EA;--cds-shadow-popover:0 12px 32px rgba(6,18,63,.18);
+  --chart-1:#2253CC;--chart-2:#0E8A7A;--chart-3:#6E9BEA;--chart-4:#F7A41A;--chart-5:#C2417B;--chart-6:#5F6880;
+  --sombra-card:0 1px 2px rgba(15,44,107,.05);
 }
-@media (prefers-color-scheme: dark){:root{
-  --color-fg:#ececf1;--color-fg-muted:#a3a6ad;--color-bg:#16171a;--color-panel:#1f2024;--color-border-line:#33353b;
-  --color-ok:#5bbf7a;--color-warn:#f0a93b;--color-bad:#ff6b5f;
-  --cds-chart-grid:#2a2c31;--cds-chart-axis:#55585f;--cds-chart-reference:#8a8d93;--cds-chart-status-critical:#ff6b5f;
-  --cds-text-secondary:#a3a6ad;--cds-surface-popover:#26272c;--cds-border:#3a3c42;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.5);
-  --chart-1:#6f9cf0;--chart-2:#3cc2aa;--chart-3:#ad86ef;--chart-4:#f2a74a;--chart-5:#e26a9e;
-}}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body)}
-#dash-root{max-width:1280px;margin:0 auto;padding:24px 20px 48px}
+html,body{margin:0;color:var(--tinta);font-family:var(--fonte-texto);font-size:14px;-webkit-font-smoothing:antialiased}
+body{background-color:var(--marinho-fundo);background-image:radial-gradient(1200px 600px at 100% 100%,rgba(34,83,204,.35),transparent 60%),radial-gradient(800px 400px at 0% 0%,rgba(34,83,204,.18),transparent 60%);background-attachment:fixed;min-height:100vh}
 [hidden]{display:none!important}
-.dash-select{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 28px 6px 10px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background-color:var(--color-bg);color:var(--color-fg);appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat;min-width:180px}
-.app-status{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);border-bottom:1px solid var(--color-border-line);padding-bottom:10px;margin-bottom:16px}
-.app-status b{color:var(--color-fg)}
-.app-ok{color:var(--color-ok)}.app-bad{color:var(--color-bad)}
-.app-sair{margin-left:auto;font:inherit;font-size:var(--cds-font-size-caption);background:none;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:4px 10px;color:var(--color-fg);cursor:pointer}
-.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.login-card{width:100%;max-width:380px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:14px;padding:28px}
-.login-card h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:26px;margin:0 0 4px}
-.login-card p{margin:0 0 20px;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.5}
-.login-card label{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
-.login-card input[type=password],.login-card input[type=email],.login-card input.login-input{width:100%;font:inherit;padding:10px 12px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg)}
-.login-card input[type=password]:focus{outline:2px solid var(--chart-1);outline-offset:1px}
-.login-lembrar{display:flex!important;align-items:center;gap:8px;margin:10px 0 6px!important}
-.login-card button[type=submit]{margin-top:10px}
-.login-card button{width:100%;font:inherit;font-weight:600;padding:10px;border:0;border-radius:var(--cds-radius);background:var(--chart-1);color:#fff;cursor:pointer}
-.login-card button:disabled{opacity:.6;cursor:wait}
-.login-erro{color:var(--color-bad);font-size:var(--cds-font-size-caption);min-height:18px;margin-top:10px}
-.login-rodape{margin-top:18px;font-size:11px;color:var(--color-fg-muted)}
+a{color:var(--azul)}
+.titulo{font-family:var(--fonte-titulo);font-weight:400;letter-spacing:.02em;text-transform:uppercase}
+.mx-barra{display:block;width:40px;height:3px;border-radius:3px;background:var(--ouro)}
+/* botões, campos e rótulos */
+.mx-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.mx-btn:disabled{opacity:.5;cursor:not-allowed}
+.mx-pri{background:var(--azul);color:#fff;border:1px solid var(--azul)}.mx-pri:hover:not(:disabled){background:var(--marinho);border-color:var(--marinho)}
+.mx-sec{background:#fff;color:var(--tinta);border:1px solid #C9D1E0}.mx-sec:hover:not(:disabled){border-color:var(--azul);color:var(--azul)}
+.mx-link{background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--azul);cursor:pointer;align-self:flex-start}
+.mx-ent{width:100%;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--linha);background:#fff;font:inherit;font-size:14px;color:var(--tinta);outline:none}
+.mx-ent:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(34,83,204,.2)}
+.mx-rot{display:block;font-size:12.5px;font-weight:700;color:var(--tinta-2);margin-bottom:4px}
+.mx-card{background:#fff;border-radius:18px;padding:20px;box-shadow:var(--sombra-card);min-width:0}
+/* ---------- tela de entrada ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:12px}
+@media(min-width:768px){.login{padding:24px}}
+.login-moldura{width:100%;max-width:1100px;background:var(--superficie);border-radius:26px;padding:14px;display:flex;flex-wrap:wrap;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.login-lado{flex:1 1 380px;position:relative;overflow:hidden;background:var(--marinho-fundo);background-image:radial-gradient(500px 300px at 110% 110%,rgba(34,83,204,.55),transparent 70%);color:#fff;border-radius:20px;padding:40px;display:flex;flex-direction:column;justify-content:center;gap:20px;min-height:300px}
+.login-lado .sobre{margin:0;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.login-lado h1{margin:0;font-size:56px;line-height:.95;letter-spacing:.02em}
+.login-lado h1 span{color:var(--ouro)}
+.login-lado .desc{margin:0;color:rgba(255,255,255,.85);max-width:24rem;font-size:15px;line-height:1.45}
+.login-centro{flex:1 1 360px;display:grid;place-items:center;padding:24px}
+.login-card{width:100%;max-width:24rem;display:flex;flex-direction:column;gap:12px}
+.login-card .marca{width:260px;max-width:100%;height:auto;margin-bottom:8px}
+.login-card h2{margin:0;font-size:30px;line-height:1}
+.login-card .ajuda{margin:0 0 4px;font-size:13.5px;color:var(--tinta-mudo);line-height:1.45}
+.login-senha{display:flex;gap:6px}.login-senha .mx-btn{padding:0 12px;font-weight:700}
+.login-erro{margin:0;min-height:20px;font-size:13px;color:var(--color-bad)}
+.login-info{margin:0;font-size:13px;color:var(--color-ok);line-height:1.45}
+.login-rodape{margin-top:8px;padding-top:12px;border-top:1px solid var(--linha);font-size:13.5px;color:var(--tinta-2)}
+/* ---------- aplicação: menu lateral + área de trabalho ---------- */
+.mx-app{min-height:100vh;background:var(--superficie);display:flex;flex-direction:column}
+@media(min-width:900px){.mx-app{flex-direction:row}}
+.mx-side{width:100%;background:#fff;border-bottom:1px solid var(--linha);padding:20px;display:flex;flex-direction:column;gap:20px}
+@media(min-width:900px){.mx-side{width:248px;flex-shrink:0;border-bottom:0;border-right:1px solid var(--linha);position:sticky;top:0;height:100vh;overflow-y:auto}}
+.mx-side .marca{display:flex;flex-direction:column;gap:4px;padding:0 4px}
+.mx-side .marca img{width:150px;height:auto}
+.mx-side .marca span{font-size:15px;color:var(--tinta-mudo)}
+.mx-grupo{display:flex;flex-direction:column;gap:2px}
+.mx-grupo>p{margin:0 0 4px;padding:0 12px;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--tinta-mudo)}
+.mx-item{position:relative;display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border:0;border-radius:10px;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--tinta-2);text-align:left;cursor:pointer;width:100%}
+.mx-item svg{flex-shrink:0}
+.mx-item:hover{background:var(--superficie-3);color:var(--marinho)}
+.mx-item[aria-selected="true"]{color:var(--azul);font-weight:700;background:#EEF3FF}
+.mx-item[aria-selected="true"]::before{content:"";position:absolute;left:-20px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--ouro)}
+.mx-item:focus-visible{outline:2px solid var(--azul);outline-offset:1px}
+.mx-dados{margin-top:auto;background:var(--marinho);border-radius:16px;padding:16px;color:#fff;display:flex;flex-direction:column;gap:8px}
+.mx-dados .ic{width:30px;height:30px;border-radius:50%;border:1px solid var(--ouro);color:var(--ouro);display:grid;place-items:center}
+.mx-dados b{font-size:20px;line-height:1}
+.mx-dados span{font-size:12px;opacity:.85;line-height:1.4}
+.mx-dados .app-ok{color:#7FD8A8;opacity:1}.mx-dados .app-bad{color:#FFC36B;opacity:1}
+.mx-pe{display:flex;align-items:flex-end;gap:12px}
+.mx-pe img{width:92px;height:auto;opacity:.9}
+.mx-pe small{font-size:11.5px;font-weight:700;color:var(--tinta-mudo);line-height:1.2;margin-bottom:2px}
+.mx-main{flex:1;min-width:0;padding:12px;display:flex;flex-direction:column;gap:14px}
+@media(min-width:900px){.mx-main{padding:20px}}
+.mx-topo{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 14px!important}
+.mx-carteira{flex:1 1 260px;max-width:440px;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:12px;background:var(--superficie-3);font-size:13.5px;font-weight:700;color:var(--tinta)}
+.mx-carteira small{font-weight:400;color:var(--tinta-mudo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-quem{margin-left:auto;display:flex;align-items:center;gap:10px;padding-right:8px}
+.mx-avatar{width:40px;height:40px;border-radius:50%;background:var(--marinho);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:.02em}
+.mx-quem b{display:block;font-size:13.5px;line-height:1.2}
+.mx-quem span{font-size:12px;color:var(--tinta-mudo)}
+.mx-conteudo{background:var(--superficie-2);border-radius:18px;padding:16px;flex:1}
+@media(min-width:900px){.mx-conteudo{padding:20px}}
+@media print{body{background:#fff}.mx-side,.mx-topo{display:none!important}.mx-app,.mx-conteudo{background:#fff}}
 </style>
 <script src="assets/d3.v7.min.js"></script>
 <script src="assets/painel-runtime.js"></script>
@@ -51,42 +103,82 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
 </head>
 <body>
 <main class="login" id="login">
-  <form class="login-card" id="login-form" autocomplete="on">
-    <h1>Gestão para Resultado</h1>
-    <p>Painel de gestão da carteira EP 2.2. Acesso restrito a pessoas liberadas pelo administrador.</p>
-    <label for="login-email">E-mail corporativo</label>
-    <input type="email" id="login-email" class="login-input" required autocomplete="username" autocapitalize="off" spellcheck="false">
-    <label for="login-senha" style="margin-top:12px">Senha</label>
-    <input type="password" id="login-senha" required autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <label class="login-lembrar"><input type="checkbox" id="login-mostrar"> Mostrar senha</label>
-    <button type="submit" id="login-btn">Entrar</button>
-    <div class="login-erro" id="login-erro" role="alert"></div>
-    <div class="login-rodape">Primeiro acesso ou esqueceu a senha? Peça ao administrador um link de acesso.</div>
-  </form>
-  <form class="login-card" id="senha-form" hidden autocomplete="off">
-    <h1>Crie sua senha</h1>
-    <p id="senha-quem">Defina a senha que você vai usar para entrar no painel.</p>
-    <label for="senha-nova">Nova senha (mínimo 10 caracteres)</label>
-    <input type="password" id="senha-nova" required minlength="10" autocomplete="new-password">
-    <label for="senha-conf" style="margin-top:12px">Repita a senha</label>
-    <input type="password" id="senha-conf" required minlength="10" autocomplete="new-password">
-    <button type="submit" id="senha-btn" style="margin-top:16px">Salvar senha e entrar</button>
-    <div class="login-erro" id="senha-erro" role="alert"></div>
-  </form>
-  <div class="login-card" id="sem-acesso" hidden>
-    <h1>Acesso não liberado</h1>
-    <p id="sem-acesso-msg">Sua conta existe, mas não está liberada para o painel. Fale com o administrador.</p>
-    <button type="button" id="sem-acesso-sair">Sair</button>
+  <div class="login-moldura">
+    <aside class="login-lado">
+      <span class="mx-barra" aria-hidden="true"></span>
+      <p class="sobre">MaestrAI · Gestão para Resultado</p>
+      <h1 class="titulo">Sua carteira<br>de projetos,<br><span>sob controle.</span></h1>
+      <p class="desc">Consumo de horas por fase, alertas priorizados, encerramento e faturável × não faturável da carteira EP 2.2, atualizados todos os dias a partir do Salesforce.</p>
+    </aside>
+    <div class="login-centro">
+      <form class="mx-card login-card" id="login-form" autocomplete="on">
+        <img class="marca" src="assets/marca/maestrai-lg.png" alt="MaestrAI · LG lugar de gente">
+        <h2 class="titulo">Entrar</h2>
+        <p class="ajuda">Acesso restrito. Use o e-mail e a senha liberados pelo administrador.</p>
+        <div><label class="mx-rot" for="login-email">E-mail</label><input type="email" id="login-email" class="mx-ent" required autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+        <div>
+          <label class="mx-rot" for="login-senha">Senha</label>
+          <div class="login-senha">
+            <input type="password" id="login-senha" class="mx-ent" required autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+            <button type="button" class="mx-btn mx-sec" id="login-mostrar" aria-label="Mostrar senha">Mostrar</button>
+          </div>
+        </div>
+        <p class="login-erro" id="login-erro" role="alert"></p>
+        <button type="submit" class="mx-btn mx-pri" id="login-btn">Entrar</button>
+        <button type="button" class="mx-link" id="login-esqueci">Esqueci minha senha</button>
+        <p class="login-info" id="login-info" hidden>Peça ao administrador um link de nova senha. Ele chega por mensagem no Slack, vale por 24 horas e só pode ser usado uma vez.</p>
+        <div class="login-rodape">Ainda não tem acesso? <b>Fale com o administrador do painel.</b></div>
+      </form>
+      <form class="mx-card login-card" id="senha-form" hidden autocomplete="off">
+        <img class="marca" src="assets/marca/maestrai-lg.png" alt="MaestrAI · LG lugar de gente">
+        <h2 class="titulo">Crie sua senha</h2>
+        <p class="ajuda" id="senha-quem">Defina a senha que você vai usar para entrar no painel.</p>
+        <div><label class="mx-rot" for="senha-nova">Nova senha (mínimo 10 caracteres)</label><input type="password" id="senha-nova" class="mx-ent" required minlength="10" autocomplete="new-password"></div>
+        <div><label class="mx-rot" for="senha-conf">Confirme a senha</label><input type="password" id="senha-conf" class="mx-ent" required minlength="10" autocomplete="new-password"></div>
+        <p class="login-erro" id="senha-erro" role="alert"></p>
+        <button type="submit" class="mx-btn mx-pri" id="senha-btn">Salvar senha e entrar</button>
+      </form>
+      <div class="mx-card login-card" id="sem-acesso" hidden>
+        <img class="marca" src="assets/marca/maestrai-lg.png" alt="MaestrAI · LG lugar de gente">
+        <span class="mx-barra" aria-hidden="true"></span>
+        <h2 class="titulo">Acesso não liberado</h2>
+        <p class="ajuda" id="sem-acesso-msg">Sua conta existe, mas não está liberada para o painel. Fale com o administrador.</p>
+        <button type="button" class="mx-btn mx-sec" id="sem-acesso-sair">Sair</button>
+      </div>
+    </div>
   </div>
 </main>
-<div id="dash-root" hidden>
-<div class="app-status" id="app-status">
-  <span><b>Gestão para Resultado</b> · Carteira EP 2.2</span>
-  <span id="st-base"></span>
-  <span id="st-val"></span>
-  <span id="st-user"></span>
-  <button type="button" class="app-sair" id="app-sair">Sair</button>
-</div>
+<div id="dash-root" class="mx-app" hidden>
+<nav class="mx-side" aria-label="Menu principal">
+  <div class="marca"><img src="assets/marca/maestrai.png" alt="MaestrAI"><span class="titulo">Gestão para Resultado</span></div>
+  <div class="mx-grupo" role="tablist" aria-label="Seções do painel">
+    <p>MENU</p>
+    <button class="gp-tab mx-item" role="tab" data-tab="visao" aria-selected="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Visão geral</button>
+    <button class="gp-tab mx-item" role="tab" data-tab="fila" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg>Fila de ação</button>
+    <button class="gp-tab mx-item" role="tab" data-tab="encerramento" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Encerramento</button>
+    <button class="gp-tab mx-item" role="tab" data-tab="gps" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/></svg>Por GP</button>
+    <button class="gp-tab mx-item" role="tab" data-tab="frentes" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg>Frentes</button>
+    <button class="gp-tab mx-item" role="tab" data-tab="faturavel" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Faturável × não faturável</button>
+  </div>
+  <div class="mx-grupo" role="tablist" aria-label="Geral">
+    <p>GERAL</p>
+    <button class="gp-tab mx-item" role="tab" data-tab="acessos" aria-selected="false" id="tab-acessos" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 11-3.3M16 19l2 2 4-4"/></svg>Gestão de acessos</button>
+    <button type="button" class="mx-item" id="app-sair"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Sair</button>
+  </div>
+  <div class="mx-dados">
+    <span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>
+    <b class="titulo">Dados da carteira</b>
+    <span id="st-base">—</span>
+    <span id="st-val"></span>
+  </div>
+  <div class="mx-pe"><img src="assets/marca/lg.png" alt="LG lugar de gente"><small>Escritório de<br>Projetos · EP 2.2</small></div>
+</nav>
+<main class="mx-main">
+  <header class="mx-card mx-topo">
+    <div class="mx-carteira"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg><span>Carteira EP 2.2</span><small id="st-escopo"></small></div>
+    <div class="mx-quem"><span class="mx-avatar" id="st-avatar" aria-hidden="true">·</span><span><b id="st-nome">—</b><span id="st-user">—</span></span></div>
+  </header>
+  <div class="mx-conteudo">
 <style>
 .gp-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .gp-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
@@ -98,10 +190,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
 .gp-btn{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
 .gp-btn:hover{border-color:var(--color-fg-muted)}
 .gp-chip{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.gp-tabs{display:flex;gap:2px;border-bottom:1px solid var(--color-border-line);overflow-x:auto}
-.gp-tab{font:inherit;font-size:var(--cds-font-size-body);padding:8px 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--color-fg-muted);cursor:pointer;white-space:nowrap}
-.gp-tab[aria-selected="true"]{color:var(--color-fg);border-bottom-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
-.gp-tab:focus-visible,.gp-btn:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.gp-btn:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
 .gp-sec{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
 .gp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
 .gp-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
@@ -179,9 +268,66 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
 .gp-defs{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.55}
 .gp-defs summary{cursor:pointer;color:var(--color-fg)}
 .gp-defs ul{padding-left:18px}
-@media print{.gp-wrap section[hidden]{display:flex!important}.gp-tabs,.gp-bar{display:none}.gp-sec{break-before:page}}
+@media print{.gp-wrap section[hidden]{display:flex!important}.gp-bar{display:none}.gp-sec{break-before:page}}
 </style>
 
+<style>
+/* MaestrAI · componentes do painel */
+.gp-wrap{gap:18px}
+#topo{display:flex;flex-direction:column;gap:6px}
+#topo::before{content:"";display:block;width:40px;height:3px;border-radius:3px;background:var(--ouro);margin-bottom:2px}
+.gp-title{font-family:var(--fonte-titulo);font-size:34px;line-height:1;letter-spacing:.02em;text-transform:uppercase;color:var(--tinta)}
+.gp-lede{font-size:15px;color:var(--tinta-2);max-width:80ch}
+.gp-lede b{color:var(--tinta)}
+.gp-muted{font-size:12.5px;color:var(--tinta-mudo)}
+.gp-bar{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:var(--sombra-card);gap:12px;align-items:flex-end}
+.gp-bar label{font-size:12.5px;font-weight:700;color:var(--tinta-2);gap:4px}
+.dash-select,.gp-input{height:40px;border-radius:12px;border:1px solid var(--linha);background-color:#fff;color:var(--tinta);font-family:var(--fonte-texto);font-size:14px;padding:0 32px 0 12px}
+.gp-input{padding:0 12px}
+input[type=file].gp-input{height:auto;padding:9px 12px}
+.dash-select:focus,.gp-input:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(34,83,204,.2)}
+.gp-btn{height:40px;padding:0 18px;border-radius:999px;border:1px solid #C9D1E0;background:#fff;color:var(--tinta);font-family:var(--fonte-texto);font-size:13.5px;font-weight:700}
+.gp-btn:hover{border-color:var(--azul);color:var(--azul)}
+.gp-btn:disabled{opacity:.5;cursor:not-allowed}
+.ac-primario{background:var(--azul)!important;border-color:var(--azul)!important;color:#fff!important}
+.ac-primario:hover:not(:disabled){background:var(--marinho)!important;border-color:var(--marinho)!important}
+.gp-chip{font-size:12.5px;font-weight:700;color:var(--azul)}
+.gp-card{background:#fff;border:0;border-radius:18px;padding:20px;box-shadow:var(--sombra-card)}
+.gp-card h3{font-family:var(--fonte-titulo);font-weight:400;font-size:19px;line-height:1;letter-spacing:.02em;text-transform:uppercase;color:var(--tinta);margin:0 0 8px}
+.gp-card p.gp-sub{font-size:13px;color:var(--tinta-mudo)}
+.gp-tiles{gap:14px}
+.gp-tile{display:flex;flex-direction:column;gap:6px;padding:16px}
+.gp-tile .gp-k{font-size:13.5px;font-weight:500;color:var(--tinta)}
+.gp-tile .gp-v{font-family:var(--fonte-titulo);font-size:40px;line-height:1;letter-spacing:.02em;color:var(--azul);margin:0}
+.gp-tile .gp-n{font-size:11.5px;color:var(--tinta-mudo)}
+.gp-tile.is-bad .gp-v{color:var(--color-bad)}
+.gp-tile.is-warn .gp-v{color:var(--color-warn)}
+.gp-tiles>.gp-tile:first-child{background:var(--marinho);color:#fff}
+.gp-tiles>.gp-tile:first-child .gp-k{color:#fff}
+.gp-tiles>.gp-tile:first-child .gp-v{color:var(--ouro)}
+.gp-tiles>.gp-tile:first-child .gp-n{color:rgba(255,255,255,.8)}
+.gp-table{font-size:13px}
+.gp-table th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;color:var(--tinta-mudo);padding:8px 10px;border-bottom:1px solid var(--linha)}
+.gp-table td{padding:8px 10px;border-bottom:1px solid var(--superficie)}
+.gp-table tr.gp-click:hover td{background:var(--superficie-3)}
+.gp-tag,.ac-sit{font-size:11px;font-weight:700;padding:2px 10px}
+.gp-cell,.gp-hc{border-color:var(--linha);border-radius:10px;font-family:var(--fonte-texto)}
+.gp-tip{border-radius:12px;font-family:var(--fonte-texto)}
+.gp-legend{font-size:12.5px;color:var(--tinta-2)}
+.ac-form label{font-size:12.5px;font-weight:700;color:var(--tinta-2)}
+.ac-form label.inline{font-weight:500}
+.ac-link{border:1px dashed var(--azul);border-radius:14px;background:#F5F8FF}
+.ac-acoes button{height:32px;padding:0 12px;border-radius:999px;border:1px solid #C9D1E0;background:#fff;font-family:var(--fonte-texto);font-size:12px;font-weight:700;color:var(--tinta)}
+.ac-acoes button:hover{border-color:var(--azul);color:var(--azul)}
+.ac-acoes button.perigo{color:var(--color-bad);border-color:#F0C4BA}
+.ac-acoes button.perigo:hover{background:#FDECEA}
+.gp-defs{background:#fff;border-radius:18px;padding:14px 20px;box-shadow:var(--sombra-card);font-size:13px;color:var(--tinta-2)}
+.gp-defs summary{font-weight:700;color:var(--tinta)}
+.mx-cab{display:flex;flex-direction:column;gap:6px}
+.gp-wrap:has(> #acessos:not([hidden])) > #topo,
+.gp-wrap:has(> #acessos:not([hidden])) > #filtros,
+.gp-wrap:has(> #acessos:not([hidden])) > #definicoes{display:none}
+</style>
 <div class="gp-wrap" data-read lang="pt-BR">
   <header id="topo">
     <h1 class="gp-title">Carteira EP 2.2 — gestão de projetos</h1>
@@ -207,17 +353,6 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
     <button class="gp-btn" id="btn_reset" type="button">Limpar filtros</button>
     <span class="gp-chip" data-draw="filtro"></span>
   </div>
-
-  <nav class="gp-tabs" role="tablist" aria-label="Seções">
-    <button class="gp-tab" role="tab" data-tab="visao" aria-selected="true">Visão geral</button>
-    <button class="gp-tab" role="tab" data-tab="fila" aria-selected="false">Fila de ação</button>
-    <button class="gp-tab" role="tab" data-tab="encerramento" aria-selected="false">Encerramento</button>
-    <button class="gp-tab" role="tab" data-tab="gps" aria-selected="false">Por GP</button>
-    <button class="gp-tab" role="tab" data-tab="frentes" aria-selected="false">Frentes</button>
-    <button class="gp-tab" role="tab" data-tab="faturavel" aria-selected="false">Faturável × não faturável</button>
-    <button class="gp-tab" role="tab" data-tab="acessos" aria-selected="false" id="tab-acessos" hidden>Gestão de acessos</button>
-  </nav>
-
   <!-- VISÃO GERAL -->
   <section class="gp-sec" id="visao">
     <div class="gp-tiles">
@@ -479,6 +614,11 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
 
   <!-- GESTÃO DE ACESSOS (só administrador) -->
   <section class="gp-sec" id="acessos" hidden>
+    <div class="mx-cab">
+      <span class="mx-barra" aria-hidden="true"></span>
+      <h1 class="gp-title">Gestão de acessos</h1>
+      <p class="gp-muted">Quem usa o painel, o que cada pessoa vê, a carga diária dos dados e o registro de tudo o que acontece.</p>
+    </div>
     <div class="gp-tiles">
       <div class="gp-card gp-tile"><div class="gp-k">Usuários ativos</div><div class="gp-v" id="ac-ativos">—</div><div class="gp-n">com senha criada</div></div>
       <div class="gp-card gp-tile is-warn"><div class="gp-k">Aguardando 1º acesso</div><div class="gp-v" id="ac-aguardando">—</div><div class="gp-n">liberados, sem senha</div></div>
@@ -565,6 +705,8 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
     </ul>
   </details>
 </div>
+  </div>
+</main>
 
 <script>
 (function(){
