@@ -19,11 +19,19 @@
   function rotMes(iso) { var p = iso.split('-'); return MESES[+p[1] - 1] + '/' + p[0].slice(2); }
   function dataBr(iso) { if (!iso) return '—'; var p = String(iso).slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  /** Converte o texto de horas do portal em horas decimais: "8 horas", "1,5 horas", "30min", "1h30min". */
   function horas(v) {
     if (typeof v === 'number') return v;
-    var m = String(v == null ? '' : v).replace(/\./g, '').match(/-?\d+(?:,\d+)?/);
-    return m ? parseFloat(m[0].replace(',', '.')) : 0;
+    var s = norm(v).replace(/\s+/g, '');
+    if (!s) return 0;
+    var m = s.match(/^(\d+(?:[.,]\d+)?)h(?:oras?)?(\d+(?:[.,]\d+)?)min/);
+    if (m) return parseFloat(m[1].replace(',', '.')) + parseFloat(m[2].replace(',', '.')) / 60;
+    m = s.match(/^(\d+(?:[.,]\d+)?)min/);
+    if (m) return parseFloat(m[1].replace(',', '.')) / 60;
+    m = s.match(/^(\d+(?:[.,]\d+)?)(?:h|hora|horas)?$/) || s.match(/^(\d+(?:[.,]\d+)?)/);
+    return m ? parseFloat(m[1].replace(',', '.')) : 0;
   }
+  function codigoProjeto(s) { var m = String(s || '').match(/(?:^|[^\d])(\d{7,8})(?!\d)/); return m ? m[1] : null; }
   // Excel guarda data como número de dias desde 1899-12-30; a planilha do portal já vem no horário de Brasília.
   function serialParaISO(v) {
     if (v instanceof Date) return v.toISOString().slice(0, 10);
@@ -44,7 +52,11 @@
   }
 
   /** Agrega as linhas da planilha (primeira linha = cabeçalho). Função pura: testada fora do navegador. */
-  function agregar(linhas, gps) {
+  function agregar(linhas, carteira) {
+    carteira = carteira || [];
+    // só GPs com pelo menos um projeto ativo recebem agenda pelo nome de quem pediu
+    var gps = []; carteira.forEach(function (p) { if (ATIVAS.indexOf(p.fase) >= 0 && p.gp && gps.indexOf(p.gp) < 0) gps.push(p.gp); });
+    var porCodigo = {}; carteira.forEach(function (p) { var c = codigoProjeto(p.projeto); if (c) porCodigo[c] = p; });
     var cab = (linhas[0] || []).map(function (c) { return norm(c); });
     function col(nome) { var n = norm(nome); for (var i = 0; i < cab.length; i++) if (cab[i].indexOf(n) === 0) return i; return -1; }
     var C = {
@@ -60,7 +72,7 @@
     var ref = criacoes[criacoes.length - 1];
     if (!ref) return { erro: 'Não encontrei a data de criação das alocações na planilha.' };
 
-    var mapaSol = {}, ligados = {}, comProjeto = 0, futuras = 0, horasFut = 0, canceladas = 0;
+    var mapaSol = {}, ligados = {}, comProjeto = 0, futuras = 0, horasFut = 0, canceladas = 0, porProjetoH = 0, comMinutos = 0;
     var agg = {}; // chave gp|solicitante|profissional|mes
     var outrasPorProf = {}; // profissional -> mes -> {h, he, f, n}
     corpo.forEach(function (r) {
@@ -68,14 +80,19 @@
       if (norm(r[C.cancelado]) !== 'nao') { canceladas++; return; }
       var ini = serialParaISO(r[C.inicio]);
       if (!ini || ini < ref) return;
+      if (/min/.test(norm(r[C.horas]))) comMinutos++;
       var h = horas(r[C.horas]), he = C.he >= 0 ? horas(r[C.he]) : 0, f = C.forecast >= 0 && norm(r[C.forecast]) === 'sim' ? h : 0;
       futuras++; horasFut += h;
       var sol = String(r[C.solicitante] || '').replace(/\s*\(.*?\)\s*$/, '').trim() || '(sem solicitante)';
       if (!(sol in mapaSol)) mapaSol[sol] = ligarSolicitante(sol, gps);
-      var gp = mapaSol[sol], prof = String(r[C.profissional]).trim(), mes = mesDe(ini);
+      var proj = C.projeto >= 0 ? porCodigo[codigoProjeto(r[C.projeto])] : null;
+      var gp = proj ? proj.gp : mapaSol[sol], origem = proj ? 'projeto' : 'solicitante';
+      var prof = String(r[C.profissional]).trim(), mes = mesDe(ini);
+      if (proj) porProjetoH += h;
       if (gp) {
-        var k = gp + '|' + sol + '|' + prof + '|' + mes;
-        var a = agg[k] || (agg[k] = { gp: gp, solicitante: sol, profissional: prof, mes: mes, horas: 0, horas_forecast: 0, horas_extras: 0, alocacoes: 0 });
+        var nomeProj = proj ? proj.projeto : '';
+        var k = gp + '|' + sol + '|' + prof + '|' + mes + '|' + nomeProj;
+        var a = agg[k] || (agg[k] = { gp: gp, solicitante: sol, profissional: prof, mes: mes, projeto: nomeProj, origem: origem, horas: 0, horas_forecast: 0, horas_extras: 0, alocacoes: 0 });
         a.horas += h; a.horas_forecast += f; a.horas_extras += he; a.alocacoes++;
         ligados[gp] = true;
       } else {
@@ -92,7 +109,7 @@
       if (!profsCarteira[prof]) return;
       Object.keys(outrasPorProf[prof]).forEach(function (mes) {
         var b = outrasPorProf[prof][mes];
-        saida.push({ gp: null, solicitante: OUTRAS, profissional: prof, mes: mes, horas: b.horas, horas_forecast: b.horas_forecast, horas_extras: b.horas_extras, alocacoes: b.alocacoes });
+        saida.push({ gp: null, solicitante: OUTRAS, projeto: '', origem: 'outras', profissional: prof, mes: mes, horas: b.horas, horas_forecast: b.horas_forecast, horas_extras: b.horas_extras, alocacoes: b.alocacoes });
       });
     });
     saida.forEach(function (a) { ['horas', 'horas_forecast', 'horas_extras'].forEach(function (c) { a[c] = Math.round(a[c] * 100) / 100; }); });
@@ -110,7 +127,8 @@
         ? { ok: true, t: 'Pedidos de ' + Object.keys(ligados).length + ' GPs da carteira ligados: ' + fH(horasCarteira) + ', ' + Object.keys(profsCarteira).length + ' consultores. Quem pediu → GP: ' + solicitantesLigados.map(function (s) { return s + ' → ' + mapaSol[s]; }).join('; ') + '.' }
         : { erro: true, t: 'Nenhum pedido de agenda foi ligado a um GP da carteira. Confira se a carteira está carregada.' },
       gpsSem.length ? { aviso: true, t: 'Sem pedidos de agenda no próprio nome: ' + gpsSem.join(', ') + '. A agenda desses projetos é pedida por outra pessoa.' } : { ok: true, t: 'Todos os GPs têm pedidos de agenda.' },
-      { aviso: comProjeto / Math.max(corpo.length, 1) < 0.5, ok: comProjeto / Math.max(corpo.length, 1) >= 0.5, t: 'Projeto preenchido em ' + fPct(comProjeto / Math.max(corpo.length, 1)) + ' das linhas (o portal só mostra o projeto das solicitações que você enxerga).' }
+      { aviso: comProjeto / Math.max(corpo.length, 1) < 0.5, ok: comProjeto / Math.max(corpo.length, 1) >= 0.5, t: 'Projeto preenchido em ' + fPct(comProjeto / Math.max(corpo.length, 1)) + ' das linhas; ' + fH(porProjetoH) + ' futuras ligadas a um projeto da carteira pelo código. O restante é ligado pelo GP que pediu (o portal só mostra o projeto das solicitações que você enxerga).' },
+      { ok: true, t: comMinutos + ' alocações registradas em minutos ("30min", "1h30min") convertidas para horas.' }
     ];
     return { data_ref: ref, linhas_arquivo: corpo.length, linhas: saida, verificacoes: checks, horas_carteira: horasCarteira, canceladas: canceladas };
   }
@@ -124,7 +142,9 @@
     for (var i = 0; i < estado.meses; i++) { var d = new Date(Date.UTC(y, m + i, 1)); out.push(d.toISOString().slice(0, 10)); }
     return out;
   }
-  function gpSelecionado() { var s = $('ag-gp'); return s && s.value ? s.value : null; }
+  function gpGlobal() { try { return window.dash && dash.params ? dash.params().gp || null : null; } catch (e) { return null; } }
+  function gpSelecionado() { var g = gpGlobal(); if (g) return g; var s = $('ag-gp'); return s && s.value ? s.value : null; }
+  function soma(rs, f) { return rs.reduce(function (s, r) { return s + (+r[f] || 0); }, 0); }
 
   function desenhar() {
     var vazio = !estado.carga;
@@ -137,74 +157,125 @@
 
     var veTudo = estado.perfil.papel !== 'gp';
     var gpSel = veTudo ? gpSelecionado() : estado.perfil.gp_nome;
+    var sel = $('ag-gp');
+    if (sel) {
+      sel.disabled = !!gpGlobal();
+      if (gpGlobal()) sel.value = gpGlobal();
+      else if (estado.vindoDoGlobal) sel.value = ''; // o filtro do painel foi limpo: volta a mostrar todos
+      estado.vindoDoGlobal = !!gpGlobal();
+      gpSel = veTudo ? gpSelecionado() : estado.perfil.gp_nome;
+    }
+    $('ag-filtro-global').hidden = !gpGlobal();
     var meses = mesesVisiveis(), ultimo = meses[meses.length - 1];
     var cart = estado.linhas.filter(function (r) { return r.gp && (!gpSel || r.gp === gpSel); });
     var outras = estado.linhas.filter(function (r) { return !r.gp; });
 
+    // carteira do Salesforce: saldo LÍQUIDO (mesma regra da Visão geral) e último término por GP
+    var porGp = {};
+    estado.projetos.forEach(function (p) {
+      if (ATIVAS.indexOf(p.fase) < 0) return;
+      var g = porGp[p.gp] || (porGp[p.gp] = { gp: p.gp, ativos: 0, saldo: 0, ag: 0, agAteFim: 0, meses: {}, fim: '' });
+      g.ativos++; g.saldo += +p.saldo_horas_fat || 0;
+      if (p.termino && p.termino > g.fim) g.fim = p.termino;
+    });
+    estado.linhas.forEach(function (r) {
+      if (!r.gp) return;
+      var g = porGp[r.gp] || (porGp[r.gp] = { gp: r.gp, ativos: 0, saldo: 0, ag: 0, agAteFim: 0, meses: {}, fim: '' });
+      g.ag += +r.horas; g.meses[r.mes] = (g.meses[r.mes] || 0) + +r.horas;
+      if (g.fim && r.mes <= g.fim) g.agAteFim += +r.horas;
+    });
+
+    // atribuição incerta: horas ligadas só pelo nome de quem pediu, e horas em GPs sem saldo na carteira
+    var tot = soma(cart, 'horas');
+    var hSol = soma(cart.filter(function (r) { return r.origem !== 'projeto'; }), 'horas');
+    var hSemSaldo = soma(cart.filter(function (r) { var g = porGp[r.gp]; return !g || g.saldo <= 0; }), 'horas');
+    $('ag-aviso-sol').textContent = fPct(tot ? hSol / tot : 0);
+    $('ag-aviso-semsaldo').textContent = fPct(tot ? hSemSaldo / tot : 0);
+    $('ag-aviso').classList.toggle('ag-aviso-ok', tot > 0 && hSol / tot < 0.1);
+
     // números do topo
-    var tot = cart.reduce(function (s, r) { return s + +r.horas; }, 0);
-    var mes1 = cart.filter(function (r) { return r.mes === meses[0] || r.mes === meses[1]; }).reduce(function (s, r) { return s + +r.horas; }, 0);
+    var mes1 = soma(cart.filter(function (r) { return r.mes === meses[0] || r.mes === meses[1]; }), 'horas');
     var profs = {}; cart.forEach(function (r) { profs[r.profissional] = true; });
-    var projAtivos = estado.projetos.filter(function (p) { return ATIVAS.indexOf(p.fase) >= 0 && (!gpSel || p.gp === gpSel); });
-    var saldo = projAtivos.reduce(function (s, p) { return s + Math.max(+p.saldo_horas_fat || 0, 0); }, 0);
+    var gpsVis = Object.keys(porGp).map(function (k) { return porGp[k]; }).filter(function (g) { return !gpSel || g.gp === gpSel; });
+    var saldo = gpsVis.reduce(function (s, g) { return s + g.saldo; }, 0);
+    var agFim = gpsVis.reduce(function (s, g) { return s + g.agAteFim; }, 0);
     $('ag-t-horas').textContent = fH(tot);
     $('ag-t-proximos').textContent = fH(mes1);
     $('ag-t-proximos-n').textContent = rotMes(meses[0]) + ' e ' + rotMes(meses[1]);
     $('ag-t-cons').textContent = fN(Object.keys(profs).length);
-    $('ag-t-cob').textContent = saldo ? fPct(tot / saldo) : '—';
-    $('ag-t-cob-n').textContent = 'agendado ÷ ' + fH(saldo) + ' de saldo faturável';
+    $('ag-t-cob').textContent = saldo > 0 ? fPct(agFim / saldo) : 'sem saldo';
+    $('ag-t-cob-n').textContent = 'agendado até o último término (' + fH(agFim) + ') ÷ saldo líquido de ' + fH(saldo);
     var tileCob = $('ag-t-cob').parentNode;
-    tileCob.classList.toggle('is-bad', saldo > 0 && tot / saldo > 1);
-    tileCob.classList.toggle('is-warn', saldo > 0 && tot / saldo < 0.25);
-    var hOut = outras.filter(function (r) { return profs[r.profissional]; }).reduce(function (s, r) { return s + +r.horas; }, 0);
+    tileCob.classList.toggle('is-bad', saldo <= 0 || agFim / saldo > 1);
+    tileCob.classList.toggle('is-warn', saldo > 0 && agFim / saldo < 0.25);
+    var hOut = soma(outras.filter(function (r) { return profs[r.profissional]; }), 'horas');
     $('ag-t-outras').parentNode.hidden = !veTudo;
     $('ag-t-outras').textContent = fH(hOut);
 
     // agenda × saldo por GP
-    var porGp = {};
-    estado.projetos.forEach(function (p) {
-      if (ATIVAS.indexOf(p.fase) < 0) return;
-      var g = porGp[p.gp] || (porGp[p.gp] = { gp: p.gp, ativos: 0, saldo: 0, ag: 0, meses: {} });
-      g.ativos++; g.saldo += Math.max(+p.saldo_horas_fat || 0, 0);
-    });
-    estado.linhas.forEach(function (r) {
-      if (!r.gp) return;
-      var g = porGp[r.gp] || (porGp[r.gp] = { gp: r.gp, ativos: 0, saldo: 0, ag: 0, meses: {} });
-      g.ag += +r.horas; g.meses[r.mes] = (g.meses[r.mes] || 0) + +r.horas;
-    });
-    var listaGp = Object.keys(porGp).map(function (k) { return porGp[k]; })
-      .filter(function (g) { return !gpSel || g.gp === gpSel; })
-      .sort(function (a, b) { return b.ag - a.ag || b.saldo - a.saldo; });
+    var listaGp = gpsVis.slice().sort(function (a, b) { return b.ag - a.ag || b.saldo - a.saldo; });
     var head = $('ag-gps-head'); head.replaceChildren();
-    ['GP', 'Ativos', 'Saldo faturável', 'Agendado', 'Agenda ÷ saldo'].concat(meses.map(rotMes)).concat(['Depois', 'Sinal']).forEach(function (t, i) {
-      head.appendChild(el('th', i > 0 && i < 5 + meses.length + 1 ? 'num' : '', t));
-    });
+    var cab = ['GP', 'Ativos', 'Saldo líquido', 'Último término', 'Agendado até lá', 'Agenda ÷ saldo'].concat(meses.map(rotMes)).concat(['Depois', 'Sinal']);
+    cab.forEach(function (t, i) { head.appendChild(el('th', i > 0 && i !== 3 && i < cab.length - 1 ? 'num' : '', t)); });
     var tb = $('ag-gps'); tb.replaceChildren();
+    var T = { ativos: 0, saldo: 0, agAteFim: 0, meses: {}, depois: 0 };
     listaGp.forEach(function (g) {
-      var tr = el('tr', veTudo ? 'gp-click' : '');
+      var tr = el('tr', veTudo && !gpGlobal() ? 'gp-click' : '');
       tr.appendChild(el('td', 'ag-nome', g.gp));
       tr.appendChild(el('td', 'num', fN(g.ativos)));
-      tr.appendChild(el('td', 'num', fN(g.saldo)));
-      tr.appendChild(el('td', 'num', fN(g.ag)));
-      var r = g.saldo ? g.ag / g.saldo : null;
-      var c = el('td', 'num'); c.appendChild(el('span', 'gp-pill', r != null && r > 10 ? '> 1.000%' : fPct(r)));
+      var sc = el('td', 'num', fN(g.saldo)); if (g.saldo < 0) sc.style.color = 'var(--color-bad)'; tr.appendChild(sc);
+      tr.appendChild(el('td', '', g.fim ? dataBr(g.fim) : '—'));
+      tr.appendChild(el('td', 'num', fN(g.agAteFim)));
+      var r = g.saldo > 0 ? g.agAteFim / g.saldo : null;
+      var c = el('td', 'num'); c.appendChild(el('span', 'gp-pill', r == null ? '—' : r > 10 ? '> 1.000%' : fPct(r)));
       var bar = el('i', 'gp-mini'); bar.style.width = Math.min(60, Math.round((r || 0) * 40)) + 'px';
       bar.style.background = r == null ? 'var(--linha)' : r > 1 ? 'var(--color-bad)' : r < 0.25 ? 'var(--color-warn)' : 'var(--azul)';
       c.appendChild(bar); tr.appendChild(c);
       var depois = 0;
       Object.keys(g.meses).forEach(function (m) { if (m > ultimo) depois += g.meses[m]; });
-      meses.forEach(function (m) { tr.appendChild(el('td', 'num', g.meses[m] ? fN(g.meses[m]) : '·')); });
+      meses.forEach(function (m) { tr.appendChild(el('td', 'num', g.meses[m] ? fN(g.meses[m]) : '·')); T.meses[m] = (T.meses[m] || 0) + (g.meses[m] || 0); });
       tr.appendChild(el('td', 'num', depois ? fN(depois) : '·'));
+      T.ativos += g.ativos; T.saldo += g.saldo; T.agAteFim += g.agAteFim; T.depois += depois;
       var s = el('td');
       if (!g.ag && g.ativos) s.appendChild(el('span', 'gp-tag info', 'Sem pedidos no próprio nome'));
-      else if (g.saldo <= 0 && g.ag > 0) s.appendChild(el('span', 'gp-tag bad', 'Agenda sem saldo na carteira'));
+      else if (!g.ativos && g.ag) s.appendChild(el('span', 'gp-tag info', 'Sem projeto ativo na carteira'));
+      else if (g.saldo <= 0 && g.ag > 0) s.appendChild(el('span', 'gp-tag warn', 'Agenda sem saldo na carteira'));
       else if (r > 1) s.appendChild(el('span', 'gp-tag bad', 'Agenda acima do saldo'));
       else if (r != null && r < 0.25 && g.ativos) s.appendChild(el('span', 'gp-tag warn', 'Pouca agenda para o saldo'));
       tr.appendChild(s);
-      if (veTudo) tr.addEventListener('click', function () { $('ag-gp').value = gpSel === g.gp ? '' : g.gp; desenhar(); });
+      if (veTudo && !gpGlobal()) tr.addEventListener('click', function () { $('ag-gp').value = gpSel === g.gp ? '' : g.gp; desenhar(); });
       tb.appendChild(tr);
     });
-    if (!listaGp.length) { var tr0 = el('tr'); var td0 = el('td', 'gp-muted', 'Nenhum dado para este filtro.'); td0.colSpan = 7 + meses.length; tr0.appendChild(td0); tb.appendChild(tr0); }
+    if (listaGp.length > 1) {
+      var tt = el('tr', 'gp-total');
+      [ 'Total', fN(T.ativos), fN(T.saldo), '', fN(T.agAteFim), T.saldo > 0 ? fPct(T.agAteFim / T.saldo) : '—' ].forEach(function (v, i) { tt.appendChild(el('td', i > 0 && i !== 3 ? 'num' : '', v)); });
+      meses.forEach(function (m) { tt.appendChild(el('td', 'num', fN(T.meses[m] || 0))); });
+      tt.appendChild(el('td', 'num', fN(T.depois))); tt.appendChild(el('td', '', ''));
+      tb.appendChild(tt);
+    }
+    if (!listaGp.length) { var tr0 = el('tr'); var td0 = el('td', 'gp-muted', 'Nenhum dado para este filtro.'); td0.colSpan = cab.length; tr0.appendChild(td0); tb.appendChild(tr0); }
+
+    // agenda por projeto (só quando a exportação traz o projeto)
+    var porProj = {};
+    cart.forEach(function (r) { if (!r.projeto) return; var p = porProj[r.projeto] || (porProj[r.projeto] = { projeto: r.projeto, gp: r.gp, h: 0, meses: {}, profs: {} }); p.h += +r.horas; p.meses[r.mes] = (p.meses[r.mes] || 0) + +r.horas; p.profs[r.profissional] = true; });
+    var lpj = Object.keys(porProj).map(function (k) { return porProj[k]; }).sort(function (a, b) { return b.h - a.h; });
+    $('ag-card-proj').hidden = !lpj.length;
+    if (lpj.length) {
+      var saldoProj = {}; estado.projetos.forEach(function (p) { saldoProj[p.projeto] = +p.saldo_horas_fat || 0; });
+      var ph = $('ag-proj-head'); ph.replaceChildren();
+      ['Projeto', 'GP', 'Consultores', 'Saldo líquido', 'Agendado', 'Agenda ÷ saldo'].concat(meses.map(rotMes)).forEach(function (t, i) { ph.appendChild(el('th', i >= 2 ? 'num' : '', t)); });
+      var pb = $('ag-proj'); pb.replaceChildren();
+      lpj.forEach(function (p) {
+        var tr = el('tr'); var sp = saldoProj[p.projeto] || 0;
+        tr.appendChild(el('td', 'ag-nome', p.projeto)); tr.appendChild(el('td', 'gp-muted', p.gp));
+        tr.appendChild(el('td', 'num', fN(Object.keys(p.profs).length)));
+        var sc = el('td', 'num', fN(sp)); if (sp < 0) sc.style.color = 'var(--color-bad)'; tr.appendChild(sc);
+        tr.appendChild(el('td', 'num', fN(p.h)));
+        var rr = el('td', 'num', sp > 0 ? fPct(p.h / sp) : 'sem saldo'); if (sp <= 0 || p.h > sp) rr.style.color = 'var(--color-bad)'; tr.appendChild(rr);
+        meses.forEach(function (m) { tr.appendChild(el('td', 'num', p.meses[m] ? fN(p.meses[m]) : '·')); });
+        pb.appendChild(tr);
+      });
+    }
 
     // consultores × mês
     var porProf = {};
@@ -240,7 +311,7 @@
     estado.perfil = app.perfil; estado.projetos = app.projetos || [];
     var r = await Promise.all([
       app.sb.from('agenda_cargas').select('data_ref, quando, linhas, horas_carteira, verificacoes').order('quando', { ascending: false }).limit(1),
-      app.sb.from('agenda').select('gp, solicitante, profissional, mes, horas, horas_forecast, horas_extras, alocacoes').range(0, 49999)
+      window.GP_lerTudo(function () { return app.sb.from('agenda').select('gp, solicitante, profissional, mes, horas, horas_forecast, horas_extras, alocacoes, projeto, origem').order('id'); })
     ]);
     estado.carga = r[0].data && r[0].data[0] || null;
     estado.linhas = r[1].data || [];
@@ -283,8 +354,7 @@
         var wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: false });
         var ws = wb.Sheets[wb.SheetNames[0]];
         var linhas = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
-        var gps = {}; (window.GP_app.projetos || []).forEach(function (p) { if (p.gp) gps[p.gp] = true; });
-        var res = agregar(linhas, Object.keys(gps));
+        var res = agregar(linhas, window.GP_app.projetos || []);
         if (res.erro) { msg(res.erro, 'erro'); return; }
         mostrarChecks(res.verificacoes);
         if (res.verificacoes.some(function (c) { return c.erro; })) { msg('Corrija os pontos em vermelho antes de publicar.', 'erro'); return; }
@@ -311,6 +381,7 @@
     if (iniciado || !window.GP_app) return; iniciado = true;
     $('ag-gp').addEventListener('change', desenhar);
     $('ag-meses').addEventListener('change', function () { estado.meses = +this.value; desenhar(); });
+    if (window.dash && dash.onData) dash.onData(function () { if (estado.perfil) desenhar(); }); // o filtro global de GP vale aqui também
     carregar();
     if (window.GP_app.perfil.papel === 'admin') ligarAdmin();
   }

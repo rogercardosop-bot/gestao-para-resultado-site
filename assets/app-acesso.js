@@ -8,6 +8,18 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
   });
   var PAPEL_NOME = { admin: 'Administrador', lideranca: 'Liderança', gp: 'GP' };
+  /** Lê todas as linhas em páginas de 1.000 (o Supabase corta respostas grandes sem avisar). */
+  async function lerTudo(consulta) {
+    var tudo = [], de = 0, PAG = 1000;
+    while (true) {
+      var r = await consulta().range(de, de + PAG - 1);
+      if (r.error) return { data: null, error: r.error };
+      tudo = tudo.concat(r.data || []);
+      if (!r.data || r.data.length < PAG) return { data: tudo, error: null };
+      de += PAG;
+    }
+  }
+  window.GP_lerTudo = lerTudo;
   var perfil = null, dadosCarteira = null;
 
   function $(id) { return document.getElementById(id); }
@@ -74,8 +86,8 @@
     perfil = p.data[0];
     var res = await Promise.all([
       sb.from('cargas').select('data_base, projetos, frentes, verificacoes, quando, carregado_por').order('quando', { ascending: false }).limit(1),
-      sb.from('projetos').select('dados').range(0, 9999),
-      sb.from('frentes').select('dados').range(0, 19999)
+      lerTudo(function () { return sb.from('projetos').select('dados').order('projeto'); }),
+      lerTudo(function () { return sb.from('frentes').select('dados').order('id'); })
     ]);
     var carga = res[0].data && res[0].data[0];
     var projetos = (res[1].data || []).map(function (r) { return r.dados; });
@@ -280,14 +292,38 @@
     add(soma ? soma + ' projetos com faturáveis + não faturáveis ≠ apontadas' : 'Horas faturáveis + não faturáveis batem com o apontado', !soma); if (soma) erros++;
     var texto = P.filter(function (p) { return ['horas_planejadas', 'horas_apontadas', 'pct_consumo'].some(function (c) { return typeof p[c] === 'string'; }); }).length;
     add(texto ? texto + ' projetos com números vindos como texto' : 'Números no formato correto', !texto); if (texto) erros++;
+    var somaPlan = P.reduce(function (s, p) { return s + num(p.horas_planejadas); }, 0);
+    var somaApont = P.reduce(function (s, p) { return s + num(p.horas_apontadas); }, 0);
     var antes = P.length; P = P.filter(function (p) { return num(p.horas_totais) < 999999; });
     if (antes !== P.length) add((antes - P.length) + ' projetos internos removidos', true);
     if (erros) { msg($('ac-carga-msg'), 'Corrija os itens marcados com ✗ antes de publicar.', 'erro'); return; }
+    var conf = conferir(antes, somaPlan, somaApont, add);
+    if (!conf) { msg($('ac-carga-msg'), 'Preencha os totais do relatório do Salesforce (ou marque “Publicar sem conferência”) e selecione os arquivos de novo.', 'erro'); return; }
+    if (conf.erro) { msg($('ac-carga-msg'), 'Os totais do JSON não batem com o relatório do Salesforce. Gere o JSON de novo antes de publicar.', 'erro'); return; }
     var verificacoes = Array.prototype.map.call(ul.children, function (li) { return li.textContent; });
-    cargaPronta = { meta: { data_base: base, total_projetos: P.length, total_frentes: F.length, gerado_em: meta.gerado_em }, verificacoes: verificacoes, projetos: P, frentes: F };
+    cargaPronta = { meta: { data_base: base, total_projetos: P.length, total_frentes: F.length, gerado_em: meta.gerado_em }, verificacoes: verificacoes, conferencia: conf.registro, projetos: P, frentes: F };
     $('ac-publicar').disabled = false;
     msg($('ac-carga-msg'), 'Tudo certo. Publicar substitui a carteira atual pela de ' + dataBr(base) + '.', 'ok');
   });
+  /** Compara o JSON com os totais digitados do relatório do Salesforce (tolerância 0,5%). */
+  function conferir(nProj, plan, apont, add) {
+    if ($('cf-pular').checked) {
+      add('Publicação SEM conferência com o Salesforce (registrado)', true);
+      return { registro: { conferido: false, motivo: 'pulada pelo administrador', json: { projetos: nProj, planejadas: plan, apontadas: apont } } };
+    }
+    var v = function (id) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : null; };
+    var sp = v('cf-projetos'), sh = v('cf-planejadas'), sa = v('cf-apontadas');
+    if (sp === null || sh === null || sa === null) return null;
+    var dif = function (a, b) { return b ? Math.abs(a - b) / b : (a ? 1 : 0); };
+    var ok1 = nProj === sp, ok2 = dif(plan, sh) <= 0.005, ok3 = dif(apont, sa) <= 0.005;
+    var fmt = function (x) { return Math.round(x).toLocaleString('pt-BR'); };
+    add('Salesforce: ' + fmt(sp) + ' projetos; JSON: ' + fmt(nProj), ok1);
+    add('Σ planejadas: Salesforce ' + fmt(sh) + ' h, JSON ' + fmt(plan) + ' h (' + (dif(plan, sh) * 100).toFixed(2).replace('.', ',') + '%)', ok2);
+    add('Σ apontadas: Salesforce ' + fmt(sa) + ' h, JSON ' + fmt(apont) + ' h (' + (dif(apont, sa) * 100).toFixed(2).replace('.', ',') + '%)', ok3);
+    return { erro: !(ok1 && ok2 && ok3), registro: { conferido: true, salesforce: { projetos: sp, planejadas: sh, apontadas: sa }, json: { projetos: nProj, planejadas: plan, apontadas: apont } } };
+  }
+  ['cf-projetos', 'cf-planejadas', 'cf-apontadas', 'cf-pular'].forEach(function (id) { $(id).addEventListener('change', function () { var f = $('ac-arquivos'); if (f.files && f.files.length) f.dispatchEvent(new Event('change')); }); });
+
   $('ac-publicar').addEventListener('click', async function () {
     if (!cargaPronta) return;
     this.disabled = true; msg($('ac-carga-msg'), 'Publicando…');
