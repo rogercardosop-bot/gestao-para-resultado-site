@@ -189,9 +189,17 @@
     var tot = soma(cart, 'horas');
     var hSol = soma(cart.filter(function (r) { return r.origem !== 'projeto'; }), 'horas');
     var hSemSaldo = soma(cart.filter(function (r) { var g = porGp[r.gp]; return !g || g.saldo <= 0; }), 'horas');
-    $('ag-aviso-sol').textContent = fPct(tot ? hSol / tot : 0);
-    $('ag-aviso-semsaldo').textContent = fPct(tot ? hSemSaldo / tot : 0);
-    $('ag-aviso').classList.toggle('ag-aviso-ok', tot > 0 && hSol / tot < 0.1);
+    var porProjeto = tot > 0 && hSol / tot < 0.1;
+    var aviso = $('ag-aviso');
+    aviso.classList.toggle('ag-aviso-ok', porProjeto);
+    aviso.replaceChildren();
+    if (porProjeto) {
+      aviso.appendChild(el('b', '', 'Agenda por projeto. '));
+      aviso.appendChild(document.createTextNode(fPct((tot - hSol) / tot) + ' das horas estão ligadas ao projeto pelo código que aparece no portal e no Salesforce. Dá para usar na decisão de alocação, conferindo o saldo de cada projeto na tabela “Agenda por projeto”.'));
+    } else {
+      aviso.appendChild(el('b', '', 'Agenda indicativa. '));
+      aviso.appendChild(document.createTextNode(fPct(tot ? hSol / tot : 0) + ' das horas estão ligadas à carteira só pelo nome do GP que pediu a agenda, não pelo projeto, e ' + fPct(tot ? hSemSaldo / tot : 0) + ' caem em GPs sem saldo na carteira EP 2.2 (provavelmente agenda de projetos de outras carteiras). Use para conversar com os GPs, não para decidir alocação por projeto, até a agenda chegar por projeto (prompt docs/prompt_slack_agenda.md ou leitura das Solicitações no portal).'));
+    }
 
     // números do topo
     var mes1 = soma(cart.filter(function (r) { return r.mes === meses[0] || r.mes === meses[1]; }), 'horas');

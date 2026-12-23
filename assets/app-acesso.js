@@ -256,7 +256,7 @@
   }
 
   // ---------- Carga do JSON do dia ----------
-  var cargaPronta = null;
+  var cargaPronta = null, agendaPronta = null;
   var CAMPOS_P = ['id', 'projeto', 'fase', 'gp', 'horas_planejadas', 'horas_apontadas', 'pct_consumo', 'apontadas_fat', 'apontadas_nfat', 'data_golive', 'status_golive'];
   var CAMPOS_F = ['id', 'frente', 'projeto', 'fase_frente', 'horas_planejadas', 'horas_apontadas', 'pct_consumo', 'saldo_horas_fat'];
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
@@ -265,10 +265,14 @@
     cargaPronta = null; $('ac-publicar').disabled = true; msg($('ac-carga-msg'), '');
     var ul = $('ac-checks'); ul.replaceChildren();
     var add = function (t, ok) { var li = document.createElement('li'); li.className = ok ? 'ok' : 'erro'; li.textContent = t; ul.appendChild(li); };
-    var partes = [], erros = 0;
+    var partes = [], partesAgenda = [], erros = 0; agendaPronta = null;
     for (var i = 0; i < ev.target.files.length; i++) {
       var f = ev.target.files[i];
-      try { var j = JSON.parse(await f.text()); if (!j.meta || !j.projetos) throw new Error('sem meta/projetos'); partes.push(j); }
+      try {
+        var j = JSON.parse(await f.text());
+        if (j.meta && j.meta.tipo === 'agenda') { partesAgenda.push(j); continue; }
+        if (!j.meta || !j.projetos) throw new Error('sem meta/projetos'); partes.push(j);
+      }
       catch (e) { add(f.name + ': não é um JSON válido do painel', false); erros++; }
     }
     if (!partes.length) return;
@@ -300,6 +304,7 @@
     var conf = conferir(antes, somaPlan, somaApont, add);
     if (!conf) { msg($('ac-carga-msg'), 'Preencha os totais do relatório do Salesforce (ou marque “Publicar sem conferência”) e selecione os arquivos de novo.', 'erro'); return; }
     if (conf.erro) { msg($('ac-carga-msg'), 'Os totais do JSON não batem com o relatório do Salesforce. Gere o JSON de novo antes de publicar.', 'erro'); return; }
+    if (partesAgenda.length) agendaPronta = conferirAgenda(partesAgenda, P, base, ul);
     var verificacoes = Array.prototype.map.call(ul.children, function (li) { return li.textContent; });
     cargaPronta = { meta: { data_base: base, total_projetos: P.length, total_frentes: F.length, gerado_em: meta.gerado_em }, verificacoes: verificacoes, conferencia: conf.registro, projetos: P, frentes: F };
     $('ac-publicar').disabled = false;
@@ -322,14 +327,55 @@
     add('Σ apontadas: Salesforce ' + fmt(sa) + ' h, JSON ' + fmt(apont) + ' h (' + (dif(apont, sa) * 100).toFixed(2).replace('.', ',') + '%)', ok3);
     return { erro: !(ok1 && ok2 && ok3), registro: { conferido: true, salesforce: { projetos: sp, planejadas: sh, apontadas: sa }, json: { projetos: nProj, planejadas: plan, apontadas: apont } } };
   }
-  ['cf-projetos', 'cf-planejadas', 'cf-apontadas', 'cf-pular'].forEach(function (id) { $(id).addEventListener('change', function () { var f = $('ac-arquivos'); if (f.files && f.files.length) f.dispatchEvent(new Event('change')); }); });
+  // refaz a conferência enquanto a pessoa digita os totais (não no clique de Publicar, para não cancelar o clique)
+  var refazer = null;
+  function reconferir() { var f = $('ac-arquivos'); if (f.files && f.files.length) f.dispatchEvent(new Event('change')); }
+  ['cf-projetos', 'cf-planejadas', 'cf-apontadas'].forEach(function (id) { $(id).addEventListener('input', function () { clearTimeout(refazer); refazer = setTimeout(reconferir, 500); }); });
+  $('cf-pular').addEventListener('change', reconferir);
+
+  /** Agenda por projeto vinda do Slack (docs/prompt_slack_agenda.md). Problemas aqui não bloqueiam a carteira: só a agenda deixa de ser publicada. */
+  function conferirAgenda(partes, P, baseCarteira, ul) {
+    var add = function (t, tipo) { var li = document.createElement('li'); li.className = tipo; li.textContent = 'Agenda: ' + t; ul.appendChild(li); };
+    var base = partes.map(function (p) { return p.meta.data_base; }).sort().pop();
+    var doDia = partes.filter(function (p) { return p.meta.data_base === base; });
+    var m = doDia[0].meta;
+    if (m.status && m.status !== 'ok') { add('o Slack respondeu “' + m.status + '”' + (m.motivo ? ' — ' + m.motivo : '') + '. A agenda atual continua no painel.', 'aviso'); return null; }
+    var nums = doDia.map(function (p) { return p.meta.parte; }).sort(function (a, b) { return a - b; });
+    var esperado = []; for (var k = 1; k <= (m.total_partes || 1); k++) esperado.push(k);
+    if (nums.join() !== esperado.join()) { add('partes ' + nums.join(', ') + ' de ' + m.total_partes + ' — faltam partes; a agenda não será publicada.', 'aviso'); return null; }
+    if (base !== baseCarteira) { add('data-base ' + dataBr(base) + ' diferente da carteira (' + dataBr(baseCarteira) + '); a agenda não será publicada.', 'aviso'); return null; }
+    var L = []; doDia.forEach(function (p) { L = L.concat(p.agenda || []); });
+    var horasTot = L.reduce(function (s, x) { return s + num(x.horas); }, 0);
+    if (L.length !== m.total_linhas || Math.abs(horasTot - num(m.total_horas)) > 0.5) { add(L.length + ' linhas e ' + Math.round(horasTot) + ' h, mas o JSON informa ' + m.total_linhas + ' linhas e ' + Math.round(num(m.total_horas)) + ' h; a agenda não será publicada.', 'aviso'); return null; }
+    var porNome = {}, porCod = {};
+    P.forEach(function (p) { porNome[p.projeto] = p; var c = String(p.projeto).match(/(?:^|[^\d])(\d{7,8})(?!\d)/); if (c) porCod[c[1]] = p; });
+    var fora = 0, ruins = 0, linhas = [];
+    L.forEach(function (x) {
+      var pr = porNome[x.projeto] || porCod[String(x.codigo_projeto || '')];
+      if (!pr) { fora++; return; }
+      if (typeof x.horas !== 'number' || x.horas < 0 || x.horas > 744 || !/^\d{4}-\d{2}-01$/.test(x.mes || '') || !x.profissional) { ruins++; return; }
+      linhas.push({ gp: pr.gp, solicitante: '(Slack · ' + ((m.fonte && m.fonte.sistema) || 'agenda') + ')', profissional: x.profissional, mes: x.mes, projeto: pr.projeto, origem: 'projeto',
+        horas: x.horas, horas_forecast: 0, horas_extras: num(x.horas_extras), alocacoes: num(x.alocacoes) });
+    });
+    if (ruins) { add(ruins + ' linhas com horas, mês ou profissional inválidos; a agenda não será publicada.', 'aviso'); return null; }
+    if (!linhas.length) { add('nenhuma linha ligada a projeto da carteira; a agenda não será publicada.', 'aviso'); return null; }
+    var projs = {}; linhas.forEach(function (x) { projs[x.projeto] = true; });
+    add(linhas.length + ' linhas, ' + Math.round(horasTot).toLocaleString('pt-BR') + ' h em ' + Object.keys(projs).length + ' projetos (fonte: ' + ((m.fonte && m.fonte.sistema) || '—') + ')' + (fora ? '; ' + fora + ' linhas de projetos fora da carteira ignoradas' : '') + '. Substitui a agenda atual.', 'ok');
+    return { data_ref: base, arquivo: 'Slack ' + base, linhas_arquivo: m.alocacoes_somadas || L.length, linhas: linhas,
+      verificacoes: ['Agenda por projeto do Slack (' + ((m.fonte && m.fonte.tabelas) || '') + '), ' + linhas.length + ' linhas'] };
+  }
 
   $('ac-publicar').addEventListener('click', async function () {
     if (!cargaPronta) return;
     this.disabled = true; msg($('ac-carga-msg'), 'Publicando…');
     var r = await sb.rpc('carregar_carteira', { p: cargaPronta });
     if (r.error) { this.disabled = false; msg($('ac-carga-msg'), 'Falhou: ' + r.error.message, 'erro'); return; }
-    msg($('ac-carga-msg'), 'Publicado: ' + r.data.projetos + ' projetos e ' + r.data.frentes + ' frentes de ' + dataBr(r.data.data_base) + '. Recarregando o painel…', 'ok');
+    var txt = 'Publicado: ' + r.data.projetos + ' projetos e ' + r.data.frentes + ' frentes de ' + dataBr(r.data.data_base) + '.';
+    if (agendaPronta) {
+      var ra = await sb.rpc('carregar_agenda', { p: agendaPronta });
+      txt += ra.error ? ' A agenda NÃO foi publicada: ' + ra.error.message : ' Agenda por projeto publicada: ' + Math.round(ra.data.horas_carteira).toLocaleString('pt-BR') + ' h.';
+    }
+    msg($('ac-carga-msg'), txt + ' Recarregando o painel…', 'ok');
     setTimeout(function () { location.reload(); }, 1500);
   });
 

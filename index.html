@@ -658,9 +658,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
       <p class="gp-sub">O administrador exporta a visão “Itens Diários Alocações” do portal LG - Agenda &amp; Solicitações para Excel e carrega a planilha em Gestão de acessos → Atualizar agenda.</p>
     </div>
     <div id="ag-conteudo" class="gp-sec" hidden>
-      <div class="ag-aviso" id="ag-aviso" role="note">
-        <b>Agenda indicativa.</b> <span id="ag-aviso-sol">—</span> das horas estão ligadas à carteira só pelo nome do GP que pediu a agenda, não pelo projeto, e <span id="ag-aviso-semsaldo">—</span> caem em GPs sem saldo na carteira EP 2.2 (provavelmente agenda de projetos de outras carteiras). Use para conversar com os GPs, não para decidir alocação por projeto, até o portal liberar o projeto nas solicitações.
-      </div>
+      <div class="ag-aviso" id="ag-aviso" role="note"></div>
       <div class="gp-bar">
         <label id="ag-gp-wrap">GP que pediu a agenda<select class="dash-select" id="ag-gp"><option value="">Todos os GPs</option></select></label>
         <span class="gp-muted" id="ag-filtro-global" hidden>Filtro de GP do painel aplicado. Use “Limpar filtros” na Visão geral para ver todos.</span>
@@ -762,7 +760,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 
       <div class="gp-card" id="card_carga">
         <h3>Atualizar dados da carteira</h3>
-        <p class="gp-sub">Selecione todas as partes do JSON do dia gerado pelo Slack (painel_ep22_AAAA-MM-DD_parteXdeN.json). O painel confere tudo antes de publicar.</p>
+        <p class="gp-sub">Selecione todas as partes do JSON do dia gerado pelo Slack (painel_ep22_AAAA-MM-DD_parteXdeN.json) e, se tiver, as da agenda por projeto (agenda_ep22_AAAA-MM-DD…json). O painel confere tudo antes de publicar.</p>
         <input type="file" id="ac-arquivos" accept=".json,application/json" multiple class="gp-input">
         <fieldset class="ac-conf">
           <legend>Conferência com o Salesforce</legend>
