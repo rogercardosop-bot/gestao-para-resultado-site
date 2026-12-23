@@ -98,6 +98,8 @@
     $('st-val').textContent = carga ? 'Dados conferidos' : (perfil.papel === 'admin' ? 'Carregue o JSON do dia em Gestão de acessos' : 'Aguardando a primeira carga de dados');
     if (perfil.papel === 'admin') $('tab-acessos').hidden = false;
     window.dash.start(D);
+    window.GP_app = { sb: sb, perfil: perfil, projetos: projetos };
+    document.dispatchEvent(new CustomEvent('gp:pronto'));
     sb.rpc('registrar_acesso', { p_evento: 'abriu_painel', p_detalhe: PAPEL_NOME[perfil.papel] });
     if (perfil.papel === 'admin') {
       var aba = document.querySelector('.gp-tab[data-tab="acessos"]');

@@ -159,6 +159,7 @@ a{color:var(--azul)}
     <button class="gp-tab mx-item" role="tab" data-tab="gps" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/></svg>Por GP</button>
     <button class="gp-tab mx-item" role="tab" data-tab="frentes" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg>Frentes</button>
     <button class="gp-tab mx-item" role="tab" data-tab="faturavel" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Faturável × não faturável</button>
+    <button class="gp-tab mx-item" role="tab" data-tab="agenda" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/></svg>Agenda dos consultores</button>
   </div>
   <div class="mx-grupo" role="tablist" aria-label="Geral">
     <p>GERAL</p>
@@ -326,7 +327,14 @@ input[type=file].gp-input{height:auto;padding:9px 12px}
 .mx-cab{display:flex;flex-direction:column;gap:6px}
 .gp-wrap:has(> #acessos:not([hidden])) > #topo,
 .gp-wrap:has(> #acessos:not([hidden])) > #filtros,
-.gp-wrap:has(> #acessos:not([hidden])) > #definicoes{display:none}
+.gp-wrap:has(> #acessos:not([hidden])) > #definicoes,
+.gp-wrap:has(> #agenda:not([hidden])) > #topo,
+.gp-wrap:has(> #agenda:not([hidden])) > #filtros,
+.gp-wrap:has(> #agenda:not([hidden])) > #definicoes{display:none}
+.ac-checks li.aviso::before{content:"! ";color:var(--color-warn);font-weight:700}
+.ag-heat td.ag-cel{border-radius:6px;text-align:center;min-width:56px}
+.ag-heat{border-collapse:separate;border-spacing:0 2px}
+#agenda td.ag-nome{min-width:190px;white-space:normal}
 </style>
 <div class="gp-wrap" data-read lang="pt-BR">
   <header id="topo">
@@ -613,6 +621,53 @@ input[type=file].gp-input{height:auto;padding:9px 12px}
   </section>
 
   <!-- GESTÃO DE ACESSOS (só administrador) -->
+  <!-- AGENDA -->
+  <section class="gp-sec" id="agenda" hidden>
+    <div class="mx-cab">
+      <span class="mx-barra" aria-hidden="true"></span>
+      <h1 class="gp-title">Agenda dos consultores</h1>
+      <p class="gp-muted" id="ag-sub">Agenda dos consultores pedida pelos GPs da carteira, do portal LG - Agenda &amp; Solicitações.</p>
+    </div>
+    <div class="gp-card" id="ag-vazio" hidden>
+      <h3>Agenda ainda não carregada</h3>
+      <p class="gp-sub">O administrador exporta a visão “Itens Diários Alocações” do portal LG - Agenda &amp; Solicitações para Excel e carrega a planilha em Gestão de acessos → Atualizar agenda.</p>
+    </div>
+    <div id="ag-conteudo" class="gp-sec" hidden>
+      <div class="gp-bar">
+        <label id="ag-gp-wrap">GP que pediu a agenda<select class="dash-select" id="ag-gp"><option value="">Todos os GPs</option></select></label>
+        <label>Meses à frente<select class="dash-select" id="ag-meses"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">12 meses</option></select></label>
+      </div>
+      <div class="gp-tiles">
+        <div class="gp-card gp-tile"><div class="gp-k">Horas agendadas</div><div class="gp-v" id="ag-t-horas">—</div><div class="gp-n">da data da exportação em diante</div></div>
+        <div class="gp-card gp-tile"><div class="gp-k">Neste mês e no próximo</div><div class="gp-v" id="ag-t-proximos">—</div><div class="gp-n" id="ag-t-proximos-n">—</div></div>
+        <div class="gp-card gp-tile"><div class="gp-k">Consultores agendados</div><div class="gp-v" id="ag-t-cons">—</div><div class="gp-n">com pelo menos um dia na agenda</div></div>
+        <div class="gp-card gp-tile"><div class="gp-k">Agenda ÷ saldo de horas</div><div class="gp-v" id="ag-t-cob">—</div><div class="gp-n" id="ag-t-cob-n">—</div></div>
+        <div class="gp-card gp-tile"><div class="gp-k">Mesmos consultores, outras equipes</div><div class="gp-v" id="ag-t-outras">—</div><div class="gp-n">horas pedidas por fora da carteira</div></div>
+      </div>
+      <div class="gp-card">
+        <h3>Agenda × saldo de horas por GP</h3>
+        <p class="gp-sub">Horas que cada GP já pediu na agenda, comparadas com o saldo de horas faturáveis dos projetos ativos dele. Acima de 100% o GP está agendando mais do que a carteira pode faturar; abaixo de 25% falta agenda para consumir o saldo. Clique num GP para filtrar.</p>
+        <div class="gp-tablewrap"><table class="gp-table" aria-label="Agenda por GP"><thead><tr id="ag-gps-head"></tr></thead><tbody id="ag-gps"></tbody></table></div>
+      </div>
+      <div class="gp-card">
+        <h3>Consultores × mês</h3>
+        <p class="gp-sub">Horas agendadas por consultor em cada mês; quanto mais escuro, mais horas. “Outras equipes” são as horas do mesmo consultor pedidas por quem não é GP da carteira.</p>
+        <div class="gp-tablewrap"><table class="gp-table ag-heat" aria-label="Consultores por mês"><thead><tr id="ag-heat-head"></tr></thead><tbody id="ag-heat"></tbody></table></div>
+      </div>
+      <details class="gp-defs">
+        <summary>De onde vêm esses números</summary>
+        <ul>
+          <li><b>Fonte</b>: visão “Itens Diários Alocações” do portal LG - Agenda &amp; Solicitações (Dynamics), exportada para Excel. Só leitura: nada é alterado no portal.</li>
+          <li><b>Ligação com a carteira</b>: pelo campo “Solicitado por”. O pedido entra na carteira quando quem pediu é um GP da EP 2.2. GPs cuja agenda é pedida por outra pessoa aparecem como “Sem pedidos no próprio nome”.</li>
+          <li><b>Por projeto</b>: ainda não. O portal só mostra o projeto das solicitações que o seu usuário enxerga; com a leitura das Solicitações liberada, a mesma seção passa a abrir por projeto pelo código do projeto.</li>
+          <li><b>Limite do portal</b>: a exportação traz no máximo 100 mil alocações, as mais recentes. A agenda futura criada antes desse período não entra.</li>
+          <li><b>Agenda sem saldo na carteira</b>: o GP pediu agenda, mas os projetos ativos dele na EP 2.2 não têm saldo faturável. Pode ser estouro, ou agenda pedida para projetos de fora da carteira EP 2.2 — sem o projeto na exportação, não dá para separar.</li>
+          <li>Horas canceladas ficam de fora. Saldo de horas = saldo faturável dos projetos ativos (sem encerrados e cancelados), negativo conta como zero.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
   <section class="gp-sec" id="acessos" hidden>
     <div class="mx-cab">
       <span class="mx-barra" aria-hidden="true"></span>
@@ -678,6 +733,15 @@ input[type=file].gp-input{height:auto;padding:9px 12px}
         <div class="ac-botoes"><button type="button" class="gp-btn ac-primario" id="ac-publicar" disabled>Publicar dados</button></div>
         <div class="ac-msg" id="ac-carga-msg" role="status"></div>
       </div>
+    </div>
+
+        <div class="gp-card" id="card_agenda_carga">
+      <h3>Atualizar agenda dos consultores</h3>
+      <p class="gp-sub">No portal LG - Agenda &amp; Solicitações, abra Alocações → visão “Itens Diários Alocações” → ⋮ → Exportar para o Excel, e selecione a planilha aqui. A leitura é feita no seu navegador; só o resumo por GP, consultor e mês vai para o banco.</p>
+      <input type="file" id="ag-arquivo" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="gp-input">
+      <ul class="ac-checks" id="ag-checks"></ul>
+      <div class="ac-botoes"><button type="button" class="gp-btn ac-primario" id="ag-publicar" disabled>Publicar agenda</button></div>
+      <div class="ac-msg" id="ag-carga-msg" role="status"></div>
     </div>
 
     <div class="gp-card" id="card_log">
@@ -1538,5 +1602,6 @@ input[type=file].gp-input{height:auto;padding:9px 12px}
 
 </div>
 <script src="assets/app-acesso.js"></script>
+<script src="assets/agenda.js"></script>
 </body>
 </html>
