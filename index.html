@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gestão para Resultado — Carteira EP 2.2</title>
+<title>MaestrAI Enterprise V2 — Gestão para Resultado · Carteira EP 2.2</title>
 <link rel="icon" href="assets/marca/favicon.png" type="image/png">
 <style>
 @font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/bebas-neue-latin-400-normal.woff2) format("woff2")}
@@ -100,15 +100,15 @@ a{color:var(--azul)}
 <script src="assets/d3.v7.min.js"></script>
 <script src="assets/painel-runtime.js"></script>
 <script src="assets/supabase.min.js"></script>
-  <link rel="stylesheet" href="assets/enterprise-command.css">
+  <link rel="stylesheet" href="assets/maestrai-enterprise-v2.css">
 </head>
 <body>
 <main class="login" id="login">
   <div class="login-moldura">
     <aside class="login-lado">
       <span class="mx-barra" aria-hidden="true"></span>
-      <p class="sobre">MaestrAI · Gestão para Resultado</p>
-      <h1 class="titulo">Sua carteira<br>de projetos,<br><span>sob controle.</span></h1>
+      <p class="sobre">MaestrAI · Enterprise V2</p>
+      <h1 class="titulo">Inteligência para<br>gerir projetos.<br><span>Foco no resultado.</span></h1>
       <p class="desc">Consumo de horas por fase, alertas priorizados, encerramento e faturável × não faturável da carteira EP 2.2, atualizados todos os dias a partir do Salesforce.</p>
     </aside>
     <div class="login-centro">
@@ -151,7 +151,7 @@ a{color:var(--azul)}
 </main>
 <div id="dash-root" class="mx-app" hidden>
 <nav class="mx-side" aria-label="Menu principal">
-  <div class="marca"><img src="assets/marca/maestrai.png" alt="MaestrAI"><span class="titulo">Gestão para Resultado</span></div>
+  <div class="marca"><img src="assets/marca/maestrai.png" alt="MaestrAI"><span class="titulo">Gestão para Resultado</span><small class="ec-edition">Enterprise V2</small></div>
   <div class="mx-grupo" role="tablist" aria-label="Seções do painel">
     <p>MENU</p>
     <button class="gp-tab mx-item" role="tab" data-tab="visao" aria-selected="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Visão geral</button>
@@ -178,6 +178,7 @@ a{color:var(--azul)}
 </nav>
 <main class="mx-main">
   <header class="mx-card mx-topo">
+    <div class="ec-workspace"><strong>Inteligência de resultados</strong><small>MaestrAI Enterprise V2</small></div>
     <div class="mx-carteira"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg><span>Carteira EP 2.2</span><small id="st-escopo"></small></div>
     <div class="mx-quem"><span class="mx-avatar" id="st-avatar" aria-hidden="true">·</span><span><b id="st-nome">—</b><span id="st-user">—</span></span></div>
   </header>
@@ -358,7 +359,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 </style>
 <div class="gp-wrap" data-read lang="pt-BR">
   <header id="topo">
-    <h1 class="gp-title">Carteira EP 2.2 — gestão de projetos</h1>
+    <div class="ec-hero-heading"><span class="ec-eyebrow">Cockpit executivo</span><h1 class="gp-title">Carteira EP 2.2 — gestão de projetos</h1></div>
     <p class="gp-lede" id="lede">Dos <b data-draw="k_ativos" data-source="kpi" data-field="ativos" data-row="0">—</b> projetos ativos, <b data-draw="k_vermelho" data-source="kpi" data-field="em_vermelho" data-row="0">—</b> têm risco grave (estouro, saldo negativo acima de 100 h, saúde em risco, encerramento travado ou faturamento atrasado). O consumo está em <b data-draw="k_consumo" data-source="kpi" data-field="consumo_pond" data-row="0">—</b> do plano aprovado e <b data-draw="k_consumo_esc" data-source="kpi" data-field="consumo_escopo" data-row="0">—</b> do escopo vendido; <b data-draw="k_vencidos" data-source="kpi" data-field="vencidos" data-row="0">—</b> têm término vencido e <b data-draw="k_enc_travado" data-source="kpi" data-field="enc_travado" data-row="0">—</b> estão em encerramento há mais de 60 dias.</p>
     <p class="gp-muted">Data-base dos dados: <span data-draw="k_data_base" data-source="kpi" data-field="data_base" data-row="0">—</span> (Salesforce, via JSON diário do Slack).</p>
   </header>
@@ -383,26 +384,41 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
   </div>
   <!-- VISÃO GERAL -->
   <section class="gp-sec" id="visao">
-    <div class="gp-tiles">
-      <div class="gp-card gp-tile" id="t_ativos" data-embeddable><div class="gp-k">Projetos ativos</div><div class="gp-v" data-draw="t_ativos" data-source="kpi" data-field="ativos" data-row="0">—</div><div class="gp-n">exclui encerrados e cancelados</div></div>
-      <div class="gp-card gp-tile" id="t_consumo" data-embeddable><div class="gp-k">Consumo de horas</div><div class="gp-v" data-draw="t_consumo" data-source="kpi" data-field="consumo_pond" data-row="0">—</div><div class="gp-n">do plano aprovado · <b data-draw="t_consumo_esc" data-source="kpi" data-field="consumo_escopo" data-row="0">—</b> do escopo vendido</div></div>
-      <div class="gp-card gp-tile" id="t_saldo" data-embeddable><div class="gp-k">Saldo de horas faturáveis</div><div class="gp-v" data-draw="t_saldo" data-source="kpi" data-field="saldo_horas" data-row="0">—</div><div class="gp-n">líquido; <span data-draw="t_saldo_neg_n" data-source="kpi" data-field="saldo_neg_n" data-row="0">—</span> projetos negativos somam <span data-draw="t_saldo_neg_h" data-source="kpi" data-field="saldo_neg_h" data-row="0">—</span></div></div>
-      <div class="gp-card gp-tile is-bad" id="t_estouro" data-embeddable><div class="gp-k">Estouro de horas (&gt;100%)</div><div class="gp-v" data-draw="t_estouro" data-source="kpi" data-field="estouro" data-row="0">—</div><div class="gp-n">consumo &gt; 100% · mais <span data-draw="t_saldo_neg_al" data-source="kpi" data-field="saldo_neg_alerta" data-row="0">—</span> com saldo negativo</div></div>
-      <div class="gp-card gp-tile is-warn" id="t_vencidos" data-embeddable><div class="gp-k">Término vencido</div><div class="gp-v" data-draw="t_vencidos" data-source="kpi" data-field="vencidos" data-row="0">—</div><div class="gp-n">data fim &lt; data-base</div></div>
-      <div class="gp-card gp-tile is-warn" id="t_replan" data-embeddable><div class="gp-k">Prazo replanejado</div><div class="gp-v" data-draw="t_replan" data-source="kpi" data-field="replan_n" data-row="0">—</div><div class="gp-n">de <span data-draw="t_replan_base" data-source="kpi" data-field="replan_base" data-row="0">—</span> com data original · em média +<span data-draw="t_replan_media" data-source="kpi" data-field="replan_media" data-row="0">—</span> dias</div></div>
-      <div class="gp-card gp-tile is-warn" id="t_enc" data-embeddable><div class="gp-k">Encerramento &gt; 60 dias</div><div class="gp-v" data-draw="t_enc" data-source="kpi" data-field="enc_travado" data-row="0">—</div><div class="gp-n">de <span data-draw="t_enc_total" data-source="kpi" data-field="em_encerramento" data-row="0">—</span> em encerramento</div></div>
-      <div class="gp-card gp-tile" id="t_afat" data-embeddable><div class="gp-k">A faturar</div><div class="gp-v" data-draw="t_afat" data-source="kpi" data-field="a_faturar" data-row="0">—</div><div class="gp-n">projetos ativos ainda em execução (carteira)</div></div>
-      <div class="gp-card gp-tile is-bad" id="t_fat" data-embeddable><div class="gp-k">Faturamento atrasado</div><div class="gp-v" data-draw="t_fat" data-source="kpi" data-field="fat_atrasado" data-row="0">—</div><div class="gp-n">pendente em projetos em encerramento ou encerrados</div></div>
-      <div class="gp-card gp-tile is-warn" id="t_qual" data-embeddable><div class="gp-k">Qualidade do dado</div><div class="gp-v" data-draw="t_qual" data-source="kpi" data-field="qualidade_n" data-row="0">—</div><div class="gp-n">projetos ativos com cadastro incompleto (ver abaixo)</div></div>
+    <div class="ec-module ec-performance">
+      <div class="ec-module-heading">
+        <h2>Desempenho da carteira</h2>
+        <span>Volume, consumo e faturamento</span>
+      </div>
+      <div class="gp-tiles ec-primary-grid">
+        <div class="gp-card gp-tile" id="t_ativos" data-embeddable><div class="gp-k">Projetos ativos</div><div class="gp-v" data-draw="t_ativos" data-source="kpi" data-field="ativos" data-row="0">—</div><div class="gp-n">exclui encerrados e cancelados</div></div>
+        <div class="gp-card gp-tile" id="t_consumo" data-embeddable><div class="gp-k">Consumo de horas</div><div class="gp-v" data-draw="t_consumo" data-source="kpi" data-field="consumo_pond" data-row="0">—</div><div class="gp-n">do plano aprovado · <b data-draw="t_consumo_esc" data-source="kpi" data-field="consumo_escopo" data-row="0">—</b> do escopo vendido</div></div>
+        <div class="gp-card gp-tile" id="t_saldo" data-embeddable><div class="gp-k">Saldo de horas faturáveis</div><div class="gp-v" data-draw="t_saldo" data-source="kpi" data-field="saldo_horas" data-row="0">—</div><div class="gp-n">líquido; <span data-draw="t_saldo_neg_n" data-source="kpi" data-field="saldo_neg_n" data-row="0">—</span> projetos negativos somam <span data-draw="t_saldo_neg_h" data-source="kpi" data-field="saldo_neg_h" data-row="0">—</span></div></div>
+        <div class="gp-card gp-tile" id="t_afat" data-embeddable><div class="gp-k">A faturar</div><div class="gp-v" data-draw="t_afat" data-source="kpi" data-field="a_faturar" data-row="0">—</div><div class="gp-n">projetos ativos ainda em execução (carteira)</div></div>
+      </div>
     </div>
 
-    <div class="gp-card" id="card_qualidade" data-embeddable>
-      <h3>Qualidade do dado</h3>
-      <p class="gp-sub">Problemas de cadastro no Salesforce. Ficam fora da pontuação de risco para não esconder os riscos reais de entrega; corrigir o cadastro faz o projeto sair desta lista na próxima carga. Clique num item para ver os projetos.</p>
-      <div data-draw="qualidade" data-source="qualidade"></div>
+    <div class="ec-module ec-risk">
+      <div class="ec-module-heading">
+        <h2>Pontos de atenção</h2>
+        <span>Desvios que exigem acompanhamento</span>
+      </div>
+      <div class="gp-tiles ec-risk-grid">
+        <div class="gp-card gp-tile is-bad" id="t_estouro" data-embeddable><div class="gp-k">Estouro de horas (&gt;100%)</div><div class="gp-v" data-draw="t_estouro" data-source="kpi" data-field="estouro" data-row="0">—</div><div class="gp-n">consumo &gt; 100% · mais <span data-draw="t_saldo_neg_al" data-source="kpi" data-field="saldo_neg_alerta" data-row="0">—</span> com saldo negativo</div></div>
+        <div class="gp-card gp-tile is-warn" id="t_vencidos" data-embeddable><div class="gp-k">Término vencido</div><div class="gp-v" data-draw="t_vencidos" data-source="kpi" data-field="vencidos" data-row="0">—</div><div class="gp-n">data fim &lt; data-base</div></div>
+        <div class="gp-card gp-tile is-warn" id="t_replan" data-embeddable><div class="gp-k">Prazo replanejado</div><div class="gp-v" data-draw="t_replan" data-source="kpi" data-field="replan_n" data-row="0">—</div><div class="gp-n">de <span data-draw="t_replan_base" data-source="kpi" data-field="replan_base" data-row="0">—</span> com data original · em média +<span data-draw="t_replan_media" data-source="kpi" data-field="replan_media" data-row="0">—</span> dias</div></div>
+        <div class="gp-card gp-tile is-warn" id="t_enc" data-embeddable><div class="gp-k">Encerramento &gt; 60 dias</div><div class="gp-v" data-draw="t_enc" data-source="kpi" data-field="enc_travado" data-row="0">—</div><div class="gp-n">de <span data-draw="t_enc_total" data-source="kpi" data-field="em_encerramento" data-row="0">—</span> em encerramento</div></div>
+        <div class="gp-card gp-tile is-bad" id="t_fat" data-embeddable><div class="gp-k">Faturamento atrasado</div><div class="gp-v" data-draw="t_fat" data-source="kpi" data-field="fat_atrasado" data-row="0">—</div><div class="gp-n">pendente em projetos em encerramento ou encerrados</div></div>
+        <div class="gp-card gp-tile is-warn" id="t_qual" data-embeddable><div class="gp-k">Qualidade do dado</div><div class="gp-v" data-draw="t_qual" data-source="kpi" data-field="qualidade_n" data-row="0">—</div><div class="gp-n">projetos ativos com cadastro incompleto (ver abaixo)</div></div>
+      </div>
     </div>
 
-    <div class="gp-card" id="card_matriz" data-embeddable>
+    <div class="ec-module ec-diagnostic">
+      <div class="ec-module-heading">
+        <h2>Diagnóstico do portfólio</h2>
+        <span>Identifique a origem dos desvios</span>
+      </div>
+      <div class="ec-diagnostic-grid">
+        <div class="gp-card" id="card_matriz" data-embeddable>
       <h3>Fase × consumo de horas</h3>
       <p class="gp-sub">Quantos projetos ativos estão em cada faixa de consumo, por fase. A cor diz se a combinação é esperada para a fase. Clique numa célula para ver os projetos na Fila de ação.</p>
       <div class="gp-matrix" data-draw="matriz" data-source="matriz" role="grid" aria-label="Matriz de fase por faixa de consumo de horas"></div>
@@ -412,8 +428,14 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
         <span><i class="gp-sq" data-zone="bad"></i>Crítico</span>
       </div>
     </div>
-
-    <div class="gp-card" id="card_scatter" data-embeddable>
+        <div class="gp-card" id="card_alertas" data-embeddable>
+        <h3>Alertas mais frequentes</h3>
+        <p class="gp-sub">Quantos projetos disparam cada regra. Um projeto pode ter vários alertas.</p>
+        <div class="gp-chart short" data-draw="alertas_bar" data-source="alertas"></div>
+      </div>
+      </div>
+      <div class="ec-delivery-grid">
+        <div class="gp-card" id="card_scatter" data-embeddable>
       <h3>Consumo de horas × andamento</h3>
       <p class="gp-sub">Cada ponto é um projeto ativo, do tamanho das horas planejadas. Acima da diagonal o projeto gasta horas mais rápido do que avança; acima da linha de 100% já estourou.</p>
       <div class="gp-ctrl">
@@ -433,8 +455,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
         <span><i class="gp-sw" data-fase="4"></i>Paralisado</span>
       </div>
     </div>
-
-    <div class="gp-card" id="card_golive" data-embeddable>
+        <div class="gp-card" id="card_golive" data-embeddable>
       <h3>Data de go-live × consumo de horas</h3>
       <p class="gp-sub">Cada ponto é um projeto ativo, na data do último go-live, do tamanho das horas planejadas. Os projetos sem data de go-live ficam na faixa “Sem go-live”, à direita, na mesma escala de consumo. À esquerda da linha da data-base o go-live já deveria ter acontecido: ponto cheio ali é go-live vencido e ainda pendente. Ponto vazado é go-live realizado.</p>
       <p class="gp-muted"><b data-draw="gl_venc" data-source="golive_kpi" data-field="vencidos_pendentes" data-row="0">—</b> go-lives vencidos e pendentes · <b data-draw="gl_real" data-source="golive_kpi" data-field="realizados" data-row="0">—</b> realizados · <b data-draw="gl_prox" data-source="golive_kpi" data-field="proximos_60" data-row="0">—</b> nos próximos 60 dias · <b data-draw="gl_sem" data-source="golive_kpi" data-field="sem_data" data-row="0">—</b> sem data de go-live (faixa à direita)</p>
@@ -449,17 +470,25 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
         <span><i class="gp-sw" style="background:var(--superficie-3);border:1px dashed var(--linha)"></i>Faixa “Sem go-live”: projeto sem data cadastrada</span>
       </div>
     </div>
-
-    <div class="gp-two">
-      <div class="gp-card" id="card_alertas" data-embeddable>
-        <h3>Alertas mais frequentes</h3>
-        <p class="gp-sub">Quantos projetos disparam cada regra. Um projeto pode ter vários alertas.</p>
-        <div class="gp-chart short" data-draw="alertas_bar" data-source="alertas"></div>
       </div>
-      <div class="gp-card" id="card_aprend" data-embeddable>
+    </div>
+
+    <div class="ec-module ec-learning">
+      <div class="ec-module-heading">
+        <h2>Governança e aprendizado</h2>
+        <span>Evolução dos dados e dos projetos encerrados</span>
+      </div>
+      <div class="ec-learning-grid">
+        <div class="gp-card" id="card_qualidade" data-embeddable>
+      <h3>Qualidade do dado</h3>
+      <p class="gp-sub">Problemas de cadastro no Salesforce. Ficam fora da pontuação de risco para não esconder os riscos reais de entrega; corrigir o cadastro faz o projeto sair desta lista na próxima carga. Clique num item para ver os projetos.</p>
+      <div data-draw="qualidade" data-source="qualidade"></div>
+    </div>
+        <div class="gp-card" id="card_aprend" data-embeddable>
         <h3>Aprendizado dos encerrados</h3>
         <p class="gp-sub">Consumo final de horas dos <span data-draw="ap_n" data-source="aprendizado" data-field="n" data-row="0">—</span> projetos encerrados: média de <span data-draw="ap_media" data-source="aprendizado" data-field="consumo_medio" data-row="0">—</span>, com <span data-draw="ap_sobra" data-source="aprendizado" data-field="horas_nao_usadas" data-row="0">—</span> não consumidas. Mostra a precisão das estimativas e a eficiência entregue.</p>
         <div class="gp-chart short" data-draw="hist_fech" data-source="hist_fech"></div>
+      </div>
       </div>
     </div>
   </section>
