@@ -160,6 +160,7 @@ a{color:var(--azul)}
     <button class="gp-tab mx-item" role="tab" data-tab="frentes" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg>Frentes</button>
     <button class="gp-tab mx-item" role="tab" data-tab="faturavel" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Faturável × não faturável</button>
     <button class="gp-tab mx-item" role="tab" data-tab="agenda" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/></svg>Agenda dos consultores</button>
+    <button class="gp-tab mx-item" role="tab" data-tab="previsao" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Previsão e próximos 90 dias</button>
   </div>
   <div class="mx-grupo" role="tablist" aria-label="Geral">
     <p>GERAL</p>
@@ -180,6 +181,7 @@ a{color:var(--azul)}
     <div class="mx-quem"><span class="mx-avatar" id="st-avatar" aria-hidden="true">·</span><span><b id="st-nome">—</b><span id="st-user">—</span></span></div>
   </header>
   <div class="mx-conteudo">
+    <div class="aviso-velho" id="aviso-dado-velho" role="alert" hidden></div>
 <style>
 .gp-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .gp-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
@@ -330,7 +332,11 @@ input[type=file].gp-input{height:auto;padding:9px 12px}
 .gp-wrap:has(> #acessos:not([hidden])) > #definicoes,
 .gp-wrap:has(> #agenda:not([hidden])) > #topo,
 .gp-wrap:has(> #agenda:not([hidden])) > #filtros,
-.gp-wrap:has(> #agenda:not([hidden])) > #definicoes{display:none}
+.gp-wrap:has(> #agenda:not([hidden])) > #definicoes,
+.gp-wrap:has(> #previsao:not([hidden])) > #topo,
+.gp-wrap:has(> #previsao:not([hidden])) > #definicoes{display:none}
+tr.pv-vencido td{background:#FDF1F0}
+#previsao summary{cursor:pointer;color:var(--azul);font-weight:700;font-size:12.5px}
 .ac-checks li.aviso::before{content:"! ";color:var(--color-warn);font-weight:700}
 .ag-heat td.ag-cel{border-radius:6px;text-align:center;min-width:56px}
 .ag-heat{border-collapse:separate;border-spacing:0 2px}
@@ -340,6 +346,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 .gp-qual summary{cursor:pointer;font-size:13.5px}
 .gp-qual summary b{font-family:var(--fonte-titulo);font-size:22px;color:var(--color-warn);margin-right:6px;font-weight:400}
 #agenda td.ag-nome{min-width:190px;white-space:normal}
+.aviso-velho{background:#FDECEA;border:1px solid #F0C4BA;color:#8A1C12;border-radius:14px;padding:10px 16px;margin-bottom:14px;font-size:13.5px;font-weight:700}
 .ac-conf{border:1px solid var(--linha);border-radius:14px;padding:10px 14px 12px;margin:10px 0}
 .ac-conf legend{font-weight:700;font-size:13px;padding:0 6px}
 .ac-conf-campos{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
@@ -646,6 +653,44 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
   </section>
 
   <!-- GESTÃO DE ACESSOS (só administrador) -->
+  <!-- PREVISÃO -->
+  <section class="gp-sec" id="previsao" hidden>
+    <div class="mx-cab">
+      <span class="mx-barra" aria-hidden="true"></span>
+      <h1 class="gp-title">Previsão e próximos 90 dias</h1>
+      <p class="gp-muted">O que deve acontecer na carteira se nada mudar: projetos que vão estourar, quando o saldo acaba e o que vence nos próximos 30, 60 e 90 dias. Os filtros de GP e fase do painel valem aqui.</p>
+    </div>
+    <div class="ag-aviso" id="pv-aviso" role="note"></div>
+    <div class="gp-tiles">
+      <div class="gp-card gp-tile is-bad"><div class="gp-k">Estouro previsto</div><div class="gp-v" id="pv-t-estouro">—</div><div class="gp-n" id="pv-t-estouro-n">—</div></div>
+      <div class="gp-card gp-tile"><div class="gp-k">Horas além do planejado (previsão)</div><div class="gp-v" id="pv-t-horas">—</div><div class="gp-n">nos projetos com estouro previsto, até o término</div></div>
+      <div class="gp-card gp-tile is-warn"><div class="gp-k">Saldo acaba antes do término</div><div class="gp-v" id="pv-t-saldo">—</div><div class="gp-n" id="pv-t-saldo-n">—</div></div>
+      <div class="gp-card gp-tile"><div class="gp-k">Términos nos próximos 30 dias</div><div class="gp-v" id="pv-t-term30">—</div><div class="gp-n">projetos ativos (sem os em encerramento)</div></div>
+      <div class="gp-card gp-tile"><div class="gp-k">A faturar de quem termina em 90 dias</div><div class="gp-v" id="pv-t-fat90">—</div><div class="gp-n">valor pendente dos projetos com término na janela</div></div>
+    </div>
+    <div class="gp-card">
+      <h3>Próximos 30, 60 e 90 dias</h3>
+      <p class="gp-sub">Contado a partir da data-base. Términos e go-lives que caem em cada janela, o valor ainda a faturar e o saldo de horas de quem termina. “Já vencidos” são términos e go-lives pendentes com data no passado.</p>
+      <div class="gp-tablewrap"><table class="gp-table" aria-label="Próximos 90 dias"><thead><tr><th>Janela</th><th class="num">Términos</th><th class="num">Go-lives pendentes</th><th class="num">A faturar (término na janela)</th><th class="num">Saldo h (término na janela)</th><th>Projetos</th></tr></thead><tbody id="pv-janelas"></tbody></table></div>
+    </div>
+    <div class="gp-card">
+      <h3>Previsão de consumo por projeto</h3>
+      <p class="gp-sub">Projeção das horas até o término, comparada com o planejado. Em vermelho, mais de 110% do planejado ou saldo faturável acabando antes do término. “Ritmo” usa as horas realmente consumidas entre as cargas; “Indicativa” usa consumo ÷ avanço estimado e deve ser lida como sinal, não como número.</p>
+      <div class="gp-tablewrap"><table class="gp-table" aria-label="Previsão por projeto"><thead><tr><th>Projeto</th><th>GP</th><th>Fase</th><th class="num">Consumo hoje</th><th class="num">Projeção ao término</th><th class="num">Horas além do plano</th><th class="num">Ritmo / avanço usado</th><th>Saldo faturável zera em</th><th>Término</th><th>Método</th></tr></thead><tbody id="pv-projetos"></tbody></table></div>
+      <p class="gp-muted" id="pv-sem-base" style="margin-top:8px"></p>
+    </div>
+    <details class="gp-defs">
+      <summary>Como a previsão é calculada</summary>
+      <ul>
+        <li><b>Histórico</b>: cada carga guarda uma foto da carteira (horas apontadas, saldo, fase, término). Uma foto por data-base.</li>
+        <li><b>Previsão pelo ritmo</b> (liga sozinha com 4 fotos em pelo menos 21 dias, olhando as últimas 5 semanas): ritmo = horas apontadas a mais ÷ dias corridos entre a foto mais antiga da janela e a de hoje. Projeção ao término = apontadas + ritmo × dias até o término. Saldo faturável zera em = hoje + saldo ÷ ritmo (o ritmo inclui horas não faturáveis, então é uma estimativa conservadora).</li>
+        <li><b>Previsão indicativa</b> (enquanto não há histórico): avanço = média do % concluído efetivo e do % do prazo decorrido, só quando os dois diferem em até 25 pontos e o avanço passa de 20%. Projeção ao término = apontadas ÷ avanço.</li>
+        <li><b>Estouro previsto</b>: projeto ainda dentro do planejado cuja projeção passa de 110% do planejado, ou (pelo ritmo) cujo saldo faturável acaba antes do término.</li>
+        <li><b>Próximos 90 dias</b>: términos de projetos ativos fora do encerramento e go-lives ainda não realizados, por janela a partir da data-base. “A faturar” é o pendente dos projetos que terminam na janela.</li>
+      </ul>
+    </details>
+  </section>
+
   <!-- AGENDA -->
   <section class="gp-sec" id="agenda" hidden>
     <div class="mx-cab">
@@ -1731,5 +1776,6 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 </div>
 <script src="assets/app-acesso.js"></script>
 <script src="assets/agenda.js"></script>
+<script src="assets/previsao.js"></script>
 </body>
 </html>

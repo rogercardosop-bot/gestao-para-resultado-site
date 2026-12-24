@@ -8,6 +8,13 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
   });
   var PAPEL_NOME = { admin: 'Administrador', lideranca: 'Liderança', gp: 'GP' };
+  function hojeBR() { return new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); }
+  /** Dias úteis (seg–sex) depois de `de` até `ate`, inclusive. */
+  function diasUteis(de, ate) {
+    var d = new Date(de + 'T12:00:00Z'), f = new Date(ate + 'T12:00:00Z'), n = 0;
+    while (d < f) { d.setUTCDate(d.getUTCDate() + 1); var w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; }
+    return n;
+  }
   /** Lê todas as linhas em páginas de 1.000 (o Supabase corta respostas grandes sem avisar). */
   async function lerTudo(consulta) {
     var tudo = [], de = 0, PAG = 1000;
@@ -106,11 +113,18 @@
     $('st-base').textContent = carga
       ? 'Data-base ' + dataBr(carga.data_base) + ' · ' + projetos.length + ' projetos e ' + frentes.length + ' frentes'
       : 'Nenhum dado carregado ainda';
-    $('st-val').className = carga ? 'app-ok' : 'app-bad';
-    $('st-val').textContent = carga ? 'Dados conferidos' : (perfil.papel === 'admin' ? 'Carregue o JSON do dia em Gestão de acessos' : 'Aguardando a primeira carga de dados');
+    // idade do dado: conta dias úteis entre a data-base e hoje (fuso de Brasília)
+    var idade = carga ? diasUteis(carga.data_base, hojeBR()) : null;
+    var velho = idade !== null && idade > 2;
+    $('st-val').className = !carga || velho ? 'app-bad' : 'app-ok';
+    $('st-val').textContent = !carga ? (perfil.papel === 'admin' ? 'Carregue o JSON do dia em Gestão de acessos' : 'Aguardando a primeira carga de dados')
+      : velho ? 'Dados de ' + idade + ' dias úteis atrás: a carga do dia não foi feita'
+      : 'Dados conferidos' + (idade === 0 ? ' · de hoje' : idade === 1 ? ' · de 1 dia útil atrás' : ' · de ' + idade + ' dias úteis atrás');
+    var faixa = $('aviso-dado-velho');
+    if (faixa) { faixa.hidden = !velho; if (velho) faixa.textContent = 'Atenção: os números são de ' + dataBr(carga.data_base) + ' (' + idade + ' dias úteis atrás). ' + (perfil.papel === 'admin' ? 'Faça a carga do dia em Gestão de acessos.' : 'Avise o administrador do painel.'); }
     if (perfil.papel === 'admin') $('tab-acessos').hidden = false;
     window.dash.start(D);
-    window.GP_app = { sb: sb, perfil: perfil, projetos: projetos };
+    window.GP_app = { sb: sb, perfil: perfil, projetos: projetos, dataBase: carga ? carga.data_base : null };
     document.dispatchEvent(new CustomEvent('gp:pronto'));
     sb.rpc('registrar_acesso', { p_evento: 'abriu_painel', p_detalhe: PAPEL_NOME[perfil.papel] });
     if (perfil.papel === 'admin') {
