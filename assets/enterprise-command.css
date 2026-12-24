@@ -1,0 +1,314 @@
+/* MaestrAI | Enterprise Command Center — presentation layer only.
+   Retains original DOM, data bindings, JavaScript, access controls and chart semantics.
+   Scoped to screen media so reports retain the existing print layout. */
+@media screen {
+  :root {
+    --marinho:#0C1738;
+    --marinho-fundo:#09132D;
+    --azul:#2454CB;
+    --ouro:#F7A41A;
+    --tinta:#17233C;
+    --tinta-2:#35425B;
+    --tinta-mudo:#5B6981;
+    --linha:#DCE3EE;
+    --superficie:#F2F5FA;
+    --superficie-2:#F6F8FC;
+    --superficie-3:#EEF3F9;
+    --color-fg:var(--tinta);
+    --color-fg-muted:var(--tinta-mudo);
+    --color-border-line:var(--linha);
+    --cds-border:var(--linha);
+    --cds-chart-grid:#E9EEF5;
+    --cds-chart-axis:#C5D0DF;
+    --cds-text-secondary:#56657D;
+    --fonte-titulo:system-ui,-apple-system,"Segoe UI",Carlito,sans-serif;
+    --fonte-texto:system-ui,-apple-system,"Segoe UI",Carlito,sans-serif;
+    --font-anthropic-serif:var(--fonte-titulo);
+    --cds-font-size-title:30px;
+    --cds-font-size-heading:17px;
+    --cds-font-size-body:14px;
+    --cds-font-size-caption:12px;
+    --cds-radius:14px;
+    --sombra-card:0 1px 2px rgba(12,23,56,.045),0 5px 18px rgba(25,48,86,.045);
+    --ec-shadow:0 8px 30px rgba(20,41,79,.08);
+    --ec-ring:0 0 0 3px rgba(36,84,203,.18);
+  }
+  body { background:#09132D; }
+  #login {
+    background:radial-gradient(ellipse at 9% 16%,#243C72 0%,transparent 43%),
+      radial-gradient(ellipse at 93% 84%,#183C88 0%,transparent 46%),#09132D;
+    padding:clamp(16px,4vw,52px);
+  }
+  #login .login-moldura {
+    max-width:1120px; gap:0; padding:0; overflow:hidden;
+    border:1px solid rgba(255,255,255,.24); border-radius:26px;
+    background:#fff; box-shadow:0 36px 100px rgba(0,0,0,.34);
+  }
+  #login .login-lado {
+    min-height:480px; flex:1 1 50%; padding:clamp(28px,4vw,58px);
+    border-radius:0; isolation:isolate;
+    background:radial-gradient(ellipse at 93% 100%,rgba(50,92,190,.5),transparent 55%),
+      linear-gradient(145deg,#101D42,#09132D 70%);
+    gap:22px;
+  }
+  #login .login-lado::after {
+    content:""; position:absolute; z-index:-1; pointer-events:none; inset:0;
+    background:linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),
+      linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:42px 42px; mask-image:linear-gradient(135deg,transparent 35%,#000);
+  }
+  #login .mx-barra { width:42px; height:4px; }
+  #login .sobre { font-size:11px; font-weight:700; letter-spacing:.16em; color:#A9C2F6; }
+  #login .login-lado h1 {
+    font-size:clamp(32px,4vw,51px); line-height:1.13; font-weight:750;
+    text-transform:none; letter-spacing:-.055em;
+  }
+  #login .login-lado .desc { font-size:14px; line-height:1.7; color:#CAD7EF; max-width:37ch; }
+  #login .login-centro { flex:1 1 50%; min-width:0; padding:clamp(24px,5vw,64px); background:#fff; }
+  #login .login-card { padding:0; border:0; box-shadow:none; gap:15px; max-width:390px; }
+  #login .login-card .marca { width:222px; margin-bottom:14px; }
+  #login .login-card h2 { text-transform:none; font-size:30px; font-weight:750; letter-spacing:-.045em; }
+  #login .login-card .ajuda, #login .login-rodape { line-height:1.65; }
+  #login .mx-ent, #login .mx-btn { height:46px; border-radius:10px; }
+  #login .login-senha .mx-btn { padding:0 15px; }
+  #login .mx-pri { box-shadow:0 5px 14px rgba(36,84,203,.2); }
+  #login .mx-link:hover { text-decoration:underline; }
+  #login .login-erro:empty { min-height:0; margin:0; }
+
+  /* Navigation: a high-contrast command rail, with original brand artwork unchanged. */
+  #dash-root { background:var(--superficie); }
+  #dash-root .mx-side {
+    padding:22px 15px 17px; gap:20px;
+    background:linear-gradient(166deg,#122246 0%,#0C1738 58%,#0A142E 100%);
+    color:#DCE7F9; border-color:#213254;
+    scrollbar-width:thin; scrollbar-color:#40557A transparent;
+  }
+  #dash-root .mx-side .marca {
+    padding:0 3px 17px; gap:12px; border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  #dash-root .mx-side .marca img {
+    width:158px; max-width:100%; align-self:flex-start; padding:7px 10px;
+    border:1px solid rgba(255,255,255,.8); border-radius:10px; background:#fff;
+  }
+  #dash-root .mx-side .marca span {
+    color:#EFF4FF; font-size:14px; font-weight:720; text-transform:none; letter-spacing:-.02em;
+  }
+  #dash-root .mx-grupo { gap:5px; min-width:0; }
+  #dash-root .mx-grupo>p { color:#9BACCB; font-size:10px; letter-spacing:.12em; padding:0 10px; margin-bottom:7px; }
+  #dash-root .mx-item {
+    height:auto; min-height:43px; padding:9px 10px; border:1px solid transparent;
+    border-radius:9px; color:#C6D4EB; font-size:12.5px; font-weight:550;
+    gap:10px; line-height:1.3; transition:background .15s,border-color .15s,color .15s;
+  }
+  #dash-root .mx-item svg { width:17px; height:17px; color:inherit; }
+  #dash-root .mx-item:hover { color:#fff; background:rgba(255,255,255,.08); }
+  #dash-root .mx-item[aria-selected="true"] {
+    background:linear-gradient(110deg,#274B98,#1D376C); color:#fff;
+    border-color:rgba(132,174,255,.28); font-weight:700;
+    box-shadow:0 3px 12px rgba(0,0,0,.1);
+  }
+  #dash-root .mx-item[aria-selected="true"]::before {
+    left:-1px; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0;
+    background:var(--ouro);
+  }
+  #dash-root .mx-item:focus-visible { outline:2px solid #A7C4FF; outline-offset:2px; }
+  #dash-root .mx-dados {
+    background:rgba(255,255,255,.075); border:1px solid rgba(255,255,255,.13);
+    border-radius:13px; padding:14px; gap:8px; box-shadow:none;
+  }
+  #dash-root .mx-dados .ic { border-radius:9px; background:rgba(247,164,26,.12); border-color:rgba(247,164,26,.38); }
+  #dash-root .mx-dados b { font-size:14px; font-weight:700; text-transform:none; letter-spacing:0; line-height:1.3; }
+  #dash-root .mx-dados span { color:#D4E0F4; font-size:11.5px; line-height:1.5; opacity:1; }
+  #dash-root .mx-dados .ic, #dash-root .mx-dados .app-bad { color:#FFC36B; }
+  #dash-root .mx-dados .app-ok { color:#7FD8A8; }
+  #dash-root .mx-pe { align-items:center; padding:0 2px; gap:10px; }
+  #dash-root .mx-pe img { width:78px; padding:5px; background:#fff; border-radius:7px; opacity:1; }
+  #dash-root .mx-pe small { color:#AABBD7; font-weight:500; font-size:10.5px; }
+
+  /* Workspace and context, no container or navigation changes. */
+  #dash-root .mx-main { padding:clamp(14px,2vw,30px); gap:18px; }
+  #dash-root .mx-topo {
+    border:1px solid var(--linha); border-radius:14px; box-shadow:var(--sombra-card);
+    padding:12px 16px!important; background:#fff; gap:12px;
+  }
+  #dash-root .mx-carteira {
+    border:1px solid #E1E8F3; background:#F4F7FC; height:auto; min-height:39px; border-radius:9px;
+    font-size:12.5px; justify-content:flex-start; gap:8px; padding:8px 11px; min-width:0;
+  }
+  #dash-root .mx-carteira svg { flex-shrink:0; color:var(--azul); }
+  #dash-root .mx-carteira>span { flex-shrink:0; }
+  #dash-root .mx-carteira small { font-size:11.5px; min-width:0; white-space:normal; overflow-wrap:anywhere; }
+  #dash-root .mx-quem { padding-right:0; min-width:0; }
+  #dash-root .mx-quem>span:last-child { min-width:0; overflow-wrap:anywhere; }
+  #dash-root .mx-avatar { flex-shrink:0; width:38px; height:38px; border-radius:11px; background:linear-gradient(140deg,#2454CB,#142D69); }
+  #dash-root .mx-conteudo { background:transparent; padding:0; min-width:0; border-radius:0; }
+  #dash-root .gp-wrap, #dash-root .gp-sec { gap:18px; min-width:0; }
+  #dash-root #topo, #dash-root .mx-cab { gap:9px; padding:4px 1px; min-width:0; }
+  #dash-root #topo::before, #dash-root .mx-cab>.mx-barra { width:38px; height:3px; margin-bottom:2px; }
+  #dash-root .gp-title {
+    font:750 clamp(23px,2.2vw,32px)/1.2 var(--fonte-titulo);
+    letter-spacing:-.045em; text-transform:none; color:var(--tinta); margin:0; overflow-wrap:anywhere;
+  }
+  #dash-root .gp-lede { margin:0; max-width:100%; font-size:13.5px; line-height:1.65; color:var(--tinta-2); }
+  #dash-root #topo .gp-lede {
+    padding:15px 18px; background:#fff; border:1px solid #DCE5F2;
+    border-left:3px solid var(--azul); border-radius:10px; box-shadow:var(--sombra-card);
+  }
+  #dash-root .gp-lede b { color:var(--tinta); font-weight:750; }
+  #dash-root .gp-muted { color:var(--tinta-mudo); font-size:12px; line-height:1.55; }
+  #dash-root #topo>.gp-muted { margin:0; }
+  #dash-root .gp-bar {
+    border:1px solid var(--linha); padding:13px 15px; border-radius:12px;
+    gap:12px; box-shadow:var(--sombra-card); background:#fff;
+  }
+  #dash-root .gp-bar label, #dash-root .gp-ctrl label, #dash-root .ac-form label {
+    font-size:11.5px; font-weight:650; color:var(--tinta-2); gap:5px;
+  }
+  #dash-root .gp-bar>label, #dash-root .gp-ctrl>label { min-width:0; max-width:100%; }
+  #dash-root .gp-ctrl { gap:12px; }
+  #dash-root .dash-select, #dash-root .gp-input {
+    height:38px; min-width:0; max-width:100%; border-radius:8px;
+    font-size:12.5px; border:1px solid #CBD5E3; background:#fff;
+    color:var(--tinta); box-shadow:0 1px 1px rgba(13,30,64,.035);
+  }
+  #dash-root .gp-input[type="search"] { min-width:min(215px,100%); }
+  #dash-root input[type=file].gp-input { height:auto; }
+  #dash-root .gp-btn, #dash-root .ac-acoes button {
+    border-radius:8px; font-size:12px; font-weight:650;
+    border-color:#CBD5E3; box-shadow:0 1px 1px rgba(13,30,64,.035);
+    padding:0 13px;
+  }
+  #dash-root .gp-btn { height:38px; }
+  #dash-root .gp-btn:hover:not(:disabled), #dash-root .ac-acoes button:hover { background:#F3F7FF; border-color:#9BB3E3; }
+  #dash-root .gp-chip { font-size:12px; font-weight:650; color:var(--azul); align-self:end; margin-bottom:9px; }
+  #dash-root .gp-chip:empty { display:none; }
+  #dash-root :is(.dash-select,.gp-input,.gp-btn,.gp-cell,.gp-hc,.ac-acoes button,summary):focus-visible { outline:2px solid var(--azul); outline-offset:2px; }
+
+  /* One consistent visual language for KPIs, charts, reports and forms. */
+  #dash-root .gp-card, #dash-root .gp-defs {
+    border:1px solid var(--linha); border-radius:15px; background:#fff; min-width:0;
+    box-shadow:var(--sombra-card); padding:clamp(15px,1.55vw,23px);
+  }
+  #dash-root .gp-card h3 {
+    font:700 16px/1.35 var(--fonte-titulo); text-transform:none;
+    letter-spacing:-.02em; color:var(--tinta); margin:0 0 8px;
+  }
+  #dash-root .gp-card .gp-sub { font-size:12.5px; color:var(--tinta-mudo); line-height:1.6; margin-bottom:16px; max-width:110ch; }
+  #dash-root .gp-tiles {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:12px; align-items:stretch;
+  }
+  #dash-root .gp-tile, #dash-root .gp-tiles>.gp-tile:first-child {
+    position:relative; display:flex; flex-direction:column; gap:8px; min-height:137px;
+    min-width:0; padding:17px 15px 15px; color:var(--tinta);
+    border:1px solid var(--linha); border-top:3px solid #A7B8D8; background:#fff;
+  }
+  #dash-root .gp-tile .gp-k, #dash-root .gp-tiles>.gp-tile:first-child .gp-k {
+    font-size:12px; font-weight:650; line-height:1.35; color:var(--tinta-2);
+    overflow-wrap:anywhere;
+  }
+  #dash-root .gp-tile .gp-v, #dash-root .gp-tiles>.gp-tile:first-child .gp-v {
+    font-family:var(--fonte-titulo); font-size:clamp(23px,2.25vw,33px);
+    line-height:1.14; font-weight:760; letter-spacing:-.045em; margin:0;
+    color:var(--azul); font-variant-numeric:tabular-nums; white-space:normal; overflow-wrap:anywhere;
+  }
+  #dash-root .gp-tile .gp-n, #dash-root .gp-tiles>.gp-tile:first-child .gp-n {
+    font-size:11px; color:var(--tinta-mudo); line-height:1.45; margin-top:auto; overflow-wrap:anywhere;
+  }
+  #dash-root .gp-tile.is-warn, #dash-root .gp-tiles>.gp-tile.is-warn:first-child { border-top-color:#D89A30; }
+  #dash-root .gp-tile.is-warn .gp-v, #dash-root .gp-tiles>.gp-tile.is-warn:first-child .gp-v { color:var(--color-warn); }
+  #dash-root .gp-tile.is-bad, #dash-root .gp-tiles>.gp-tile.is-bad:first-child { border-top-color:#D96560; }
+  #dash-root .gp-tile.is-bad .gp-v, #dash-root .gp-tiles>.gp-tile.is-bad:first-child .gp-v { color:var(--color-bad); }
+  #dash-root #t_ativos {
+    border-color:#1D3E7E; border-top-color:var(--ouro);
+    background:linear-gradient(155deg,#142D64,#0C1738); box-shadow:0 6px 15px rgba(15,38,81,.14);
+  }
+  #dash-root #t_ativos .gp-k { color:#E3EBFB; }
+  #dash-root #t_ativos .gp-v { color:#FFD07A; }
+  #dash-root #t_ativos .gp-n { color:#C4D1EB; }
+  #dash-root .gp-two { gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); }
+  #dash-root .gp-chart { min-width:0; }
+  #dash-root .gp-chart svg { max-width:100%; }
+  #dash-root .gp-chart text { font-family:var(--fonte-texto); font-size:12px; }
+  #dash-root .gp-legend { color:var(--tinta-2); font-size:11.5px; gap:12px; line-height:1.5; }
+  #dash-root .gp-tip { border-radius:10px; box-shadow:0 10px 28px rgba(12,23,56,.16); }
+  #dash-root .gp-matrix, #dash-root .gp-heat { overflow-x:auto; min-width:0; padding:2px; }
+  #dash-root .gp-cell, #dash-root .gp-hc { border-radius:7px; font-weight:600; }
+  #dash-root .gp-cell:not(:disabled):hover, #dash-root .gp-hc:not(:disabled):hover { box-shadow:inset 0 0 0 1px var(--azul); }
+
+  /* Data tables: keep every column, horizontal scroll and interaction intact. */
+  #dash-root .gp-tablewrap { border:1px solid #E0E6EF; border-radius:10px; min-width:0; }
+  #dash-root .gp-table { font-size:12px; line-height:1.5; }
+  #dash-root .gp-table th {
+    background:#F0F4F9; font-size:10.5px; letter-spacing:.045em;
+    font-weight:750; color:#4C5C75; padding:10px 12px; border-bottom-color:#DCE4EF;
+  }
+  #dash-root .gp-table td { padding:10px 12px; border-bottom-color:#E9EDF4; }
+  #dash-root .gp-table tbody tr:last-child td { border-bottom:0; }
+  #dash-root .gp-table td.gp-proj { font-weight:650; }
+  #dash-root .gp-table tr.gp-click:hover td { background:#F0F5FF; }
+  #dash-root .gp-detail td { background:#F2F6FC; }
+  #dash-root .gp-tag, #dash-root .ac-sit {
+    border-radius:6px; padding:3px 7px; font-size:10.5px; font-weight:650;
+    background:#F7F9FC;
+  }
+  #dash-root .gp-tag.bad { background:#FFF2F0; }
+  #dash-root .gp-tag.warn { background:#FFF8E9; }
+  #dash-root .gp-mini { border-radius:3px; }
+  #dash-root .gp-defs { padding:14px 17px; font-size:12px; line-height:1.65; }
+  #dash-root .gp-defs summary { font-size:13px; font-weight:650; }
+  #dash-root .gp-qual { gap:9px; grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); }
+  #dash-root .gp-qual details { background:#F3F6FB; border:1px solid #E1E7F0; border-radius:9px; }
+  #dash-root .gp-qual summary { font-size:12px; }
+  #dash-root .gp-qual summary b { font:750 19px/1.2 var(--fonte-titulo); }
+  #dash-root .ac-link { background:#F4F7FF; border-radius:10px; }
+  #dash-root .ac-conf { border-color:var(--linha); border-radius:10px; }
+  #dash-root .ag-aviso, #dash-root .aviso-velho { border-radius:10px; font-size:12.5px; line-height:1.6; }
+}
+@media screen and (min-width:900px) {
+  #dash-root .mx-side { width:250px; }
+}
+@media screen and (min-width:1450px) {
+  #dash-root .mx-side { width:264px; }
+  #dash-root #visao>.gp-tiles { grid-template-columns:repeat(5,minmax(0,1fr)); }
+}
+@media screen and (min-width:1650px) {
+  #dash-root #visao { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+  #dash-root #visao>.gp-tiles, #dash-root #visao>#card_qualidade, #dash-root #visao>#card_matriz, #dash-root #visao>.gp-two { grid-column:1/-1; }
+  #dash-root #visao>#card_scatter, #dash-root #visao>#card_golive { align-self:stretch; }
+}
+@media screen and (max-width:899px) {
+  #dash-root .mx-side { padding:15px; gap:14px; }
+  #dash-root .mx-side .marca { flex-direction:row; align-items:center; padding:0 0 12px; flex-wrap:wrap; }
+  #dash-root .mx-side .marca img { width:126px; }
+  #dash-root .mx-grupo { flex-direction:row; flex-wrap:wrap; align-items:center; gap:5px; }
+  #dash-root .mx-grupo>p { width:100%; margin:0; padding:0 2px 3px; }
+  #dash-root .mx-item { width:auto; min-height:38px; padding:7px 9px; }
+  #dash-root .mx-item[aria-selected="true"]::before { display:none; }
+  #dash-root .mx-dados { margin-top:0; }
+  #dash-root .mx-main { padding:15px; }
+}
+@media screen and (max-width:600px) {
+  #login { padding:12px; }
+  #login .login-moldura { border-radius:18px; }
+  #login .login-lado { flex-basis:100%; min-height:0; padding:25px; gap:14px; }
+  #login .login-lado h1 { font-size:31px; }
+  #login .login-lado .desc { font-size:12.5px; }
+  #login .login-centro { padding:25px; flex-basis:100%; }
+  #login .login-card .marca { width:180px; margin-bottom:5px; }
+  #login .login-card h2 { font-size:25px; }
+  #dash-root .mx-topo { flex-direction:column; align-items:stretch; }
+  #dash-root .mx-carteira { flex-basis:auto; width:100%; max-width:none; }
+  #dash-root .mx-quem { margin-left:0; }
+  #dash-root .gp-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  #dash-root .gp-tile, #dash-root .gp-tiles>.gp-tile:first-child { min-height:125px; padding:12px 10px; }
+  #dash-root .gp-tile .gp-v, #dash-root .gp-tiles>.gp-tile:first-child .gp-v { font-size:25px; }
+  #dash-root .gp-bar>label, #dash-root .gp-ctrl>label:not(.inline) { flex:1 1 100%; }
+  #dash-root .gp-bar>label>.dash-select, #dash-root .gp-ctrl>label>.dash-select, #dash-root .gp-ctrl>label>.gp-input { width:100%; }
+  #dash-root .gp-card { padding:14px; }
+}
+@media screen and (max-width:350px) {
+  #dash-root .gp-tiles { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #dash-root .mx-item, #login .mx-btn { transition:none; }
+}
