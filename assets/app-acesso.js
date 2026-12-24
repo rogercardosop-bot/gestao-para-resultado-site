@@ -270,7 +270,7 @@
   }
 
   // ---------- Carga do JSON do dia ----------
-  var cargaPronta = null, agendaPronta = null;
+  var cargaPronta = null, agendaPronta = null, alocPronta = null;
   var CAMPOS_P = ['id', 'projeto', 'fase', 'gp', 'horas_planejadas', 'horas_apontadas', 'pct_consumo', 'apontadas_fat', 'apontadas_nfat', 'data_golive', 'status_golive'];
   var CAMPOS_F = ['id', 'frente', 'projeto', 'fase_frente', 'horas_planejadas', 'horas_apontadas', 'pct_consumo', 'saldo_horas_fat'];
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
@@ -279,17 +279,22 @@
     cargaPronta = null; $('ac-publicar').disabled = true; msg($('ac-carga-msg'), '');
     var ul = $('ac-checks'); ul.replaceChildren();
     var add = function (t, ok) { var li = document.createElement('li'); li.className = ok ? 'ok' : 'erro'; li.textContent = t; ul.appendChild(li); };
-    var partes = [], partesAgenda = [], erros = 0; agendaPronta = null;
+    var partes = [], partesAgenda = [], partesAloc = [], erros = 0; agendaPronta = null; alocPronta = null;
     for (var i = 0; i < ev.target.files.length; i++) {
       var f = ev.target.files[i];
       try {
         var j = JSON.parse(await f.text());
         if (j.meta && j.meta.tipo === 'agenda') { partesAgenda.push(j); continue; }
+        if (j.meta && j.meta.tipo === 'alocacao_conecta') { partesAloc.push(j); continue; }
         if (!j.meta || !j.projetos) throw new Error('sem meta/projetos'); partes.push(j);
       }
       catch (e) { add(f.name + ': não é um JSON válido do painel', false); erros++; }
     }
-    if (!partes.length) return;
+    if (partesAloc.length) alocPronta = conferirAlocacao(partesAloc, ul);
+    if (!partes.length) {
+      if (alocPronta) { $('ac-publicar').disabled = false; msg($('ac-carga-msg'), 'Só a agenda do Conecta será publicada (a carteira atual não muda).', 'ok'); }
+      return;
+    }
     var base = partes.map(function (p) { return p.meta.data_base; }).sort().pop();
     var doDia = partes.filter(function (p) { return p.meta.data_base === base; });
     var total = doDia[0].meta.total_partes, nums = doDia.map(function (p) { return p.meta.parte; }).sort(function (a, b) { return a - b; });
@@ -347,6 +352,19 @@
   ['cf-projetos', 'cf-planejadas', 'cf-apontadas'].forEach(function (id) { $(id).addEventListener('input', function () { clearTimeout(refazer); refazer = setTimeout(reconferir, 500); }); });
   $('cf-pular').addEventListener('change', reconferir);
 
+  /** Alocação por projeto lida da tela Projetos do LG Conecta (meta.tipo 'alocacao_conecta'). Não bloqueia a carteira. */
+  function conferirAlocacao(partes, ul) {
+    var add = function (t, tipo) { var li = document.createElement('li'); li.className = tipo; li.textContent = 'Conecta: ' + t; ul.appendChild(li); };
+    var j = partes.sort(function (a, b) { return String(b.meta.data_ref).localeCompare(String(a.meta.data_ref)); })[0];
+    var P = Array.isArray(j.projetos) ? j.projetos : [];
+    var ruins = P.filter(function (p) { return !p.projeto || typeof p.horas_futuras !== 'number' || p.horas_futuras < 0 || typeof p.horas_agenda !== 'number'; }).length;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(j.meta.data_ref || ''))) { add('arquivo sem data de referência; não será publicado.', 'aviso'); return null; }
+    if (!P.length || ruins) { add((ruins || 'nenhum') + ' projeto(s) com dados inválidos; não será publicado.', 'aviso'); return null; }
+    var lig = P.filter(function (p) { return (p.projetos_conecta || []).length; });
+    var fut = P.reduce(function (s, p) { return s + p.horas_futuras; }, 0);
+    add('agenda de ' + dataBr(j.meta.data_ref) + ': ' + lig.length + ' de ' + P.length + ' projetos encontrados no Conecta, ' + Math.round(fut).toLocaleString('pt-BR') + ' h agendadas daqui para frente. Substitui a agenda do Conecta atual.', 'ok');
+    return j;
+  }
   /** Agenda por projeto vinda do Slack (docs/prompt_slack_agenda.md). Problemas aqui não bloqueiam a carteira: só a agenda deixa de ser publicada. */
   function conferirAgenda(partes, P, baseCarteira, ul) {
     var add = function (t, tipo) { var li = document.createElement('li'); li.className = tipo; li.textContent = 'Agenda: ' + t; ul.appendChild(li); };
@@ -380,14 +398,24 @@
   }
 
   $('ac-publicar').addEventListener('click', async function () {
-    if (!cargaPronta) return;
+    if (!cargaPronta && !alocPronta) return;
     this.disabled = true; msg($('ac-carga-msg'), 'Publicando…');
+    if (!cargaPronta) {
+      var so = await sb.rpc('carregar_alocacao', { p: alocPronta });
+      if (so.error) { this.disabled = false; msg($('ac-carga-msg'), 'Falhou: ' + so.error.message, 'erro'); return; }
+      msg($('ac-carga-msg'), 'Agenda do Conecta publicada: ' + so.data.projetos + ' projetos. Recarregando o painel…', 'ok');
+      setTimeout(function () { location.reload(); }, 1500); return;
+    }
     var r = await sb.rpc('carregar_carteira', { p: cargaPronta });
     if (r.error) { this.disabled = false; msg($('ac-carga-msg'), 'Falhou: ' + r.error.message, 'erro'); return; }
     var txt = 'Publicado: ' + r.data.projetos + ' projetos e ' + r.data.frentes + ' frentes de ' + dataBr(r.data.data_base) + '.';
     if (agendaPronta) {
       var ra = await sb.rpc('carregar_agenda', { p: agendaPronta });
       txt += ra.error ? ' A agenda NÃO foi publicada: ' + ra.error.message : ' Agenda por projeto publicada: ' + Math.round(ra.data.horas_carteira).toLocaleString('pt-BR') + ' h.';
+    }
+    if (alocPronta) {
+      var rl = await sb.rpc('carregar_alocacao', { p: alocPronta });
+      txt += rl.error ? ' A agenda do Conecta NÃO foi publicada: ' + rl.error.message : ' Agenda do Conecta publicada: ' + rl.data.projetos + ' projetos.';
     }
     msg($('ac-carga-msg'), txt + ' Recarregando o painel…', 'ok');
     setTimeout(function () { location.reload(); }, 1500);

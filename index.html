@@ -479,11 +479,12 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
             <option value="fat_pendente">Valor a faturar</option>
             <option value="tamanho">Tamanho do projeto (R$)</option>
             <option value="saldo_horas">Saldo de horas</option>
+            <option value="agenda_futura">Agenda futura (Conecta)</option>
           </select>
         </label>
         <label class="inline"><input type="checkbox" id="so_alerta" checked> Só com alerta</label>
       </div>
-      <p class="gp-muted"><span data-draw="fila_n">—</span></p>
+      <p class="gp-muted"><span data-draw="fila_n">—</span> <span data-draw="aloc_aviso"></span></p>
       <div class="gp-tablewrap">
         <table class="gp-table" data-source="sel" data-row-key="projeto" aria-label="Fila de ação">
           <thead><tr>
@@ -497,6 +498,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
             <th class="num" data-field="saldo_horas">Saldo h</th>
             <th class="num" data-field="tamanho">Tamanho (R$)</th>
             <th class="num" data-field="fat_pendente">A faturar / atrasado</th>
+            <th class="num" data-field="agenda_futura" title="Horas agendadas no LG Conecta a partir da data da carga, e quantos consultores têm essas horas">Agenda futura (Conecta)</th>
             <th data-field="saude">Saúde</th>
             <th data-field="alertas">Alertas</th>
             <th data-field="acao">Próxima ação sugerida</th>
@@ -1594,16 +1596,22 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
     let rs = d.data.filter((r) => r.na_fila && (!soAlerta || r.n_alertas > 0));
     if (busca) rs = rs.filter((r) => (r.projeto + ' ' + r.cliente).toLowerCase().includes(busca));
     const key = ordem;
+    if (key === 'agenda_futura') { const h = (r) => { const a = alocDe(r); return a ? a.horas_futuras || 0 : -1; }; return rs.sort((a, b) => h(b) - h(a) || b.prioridade - a.prioridade); }
     return rs.sort((a, b) => key === 'prioridade' ? (b.prioridade - a.prioridade || b.score - a.score) : key === 'score' ? (b.score - a.score || b.prioridade - a.prioridade) : ((b[key] || 0) - (a[key] || 0)));
   };
+  const alocDe = (r) => window.GP_aloc ? (window.GP_aloc[r.projeto] || null) : null;
+  dash.draw('aloc_aviso', (el) => {
+    if (!window.GP_aloc) { el.textContent = ''; return; }
+    el.textContent = window.GP_alocRef ? '· Agenda do LG Conecta de ' + fData(window.GP_alocRef) + ' (horas por projeto e consultor como a tela Projetos do Conecta mostra).' : '· Agenda do LG Conecta ainda não carregada.';
+  });
   dash.draw('fila_n', (el) => { const rs = filaRows(); el.textContent = rs ? rs.length + (rs.length === 1 ? ' projeto' : ' projetos') + ' na fila' : '—'; });
   dash.draw('fila', (tb) => {
     tb.replaceChildren();
     const d = dash.data('sel');
-    if (d.status === 'error') { msgRow(tb, 13, 'Não foi possível carregar os projetos.', true); return; }
+    if (d.status === 'error') { msgRow(tb, 14, 'Não foi possível carregar os projetos.', true); return; }
     const rs = filaRows();
-    if (!rs) { msgRow(tb, 13, '—'); return; }
-    if (!rs.length) { msgRow(tb, 13, 'Nenhum projeto com os filtros atuais.'); return; }
+    if (!rs) { msgRow(tb, 14, '—'); return; }
+    if (!rs.length) { msgRow(tb, 14, 'Nenhum projeto com os filtros atuais.'); return; }
     rs.forEach((r) => {
       const tr = document.createElement('tr'); tr.className = 'gp-click'; tr.setAttribute('data-key', enc(r.projeto));
       const pc = td(tr, '', 'gp-proj'); const b = document.createElement('div'); b.textContent = r.projeto; pc.appendChild(b); const s = document.createElement('div'); s.className = 'gp-muted'; s.textContent = r.cliente; pc.appendChild(s);
@@ -1616,14 +1624,28 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
       td(tr, r.tamanho ? fBRL(r.tamanho) : '—', 'num');
       const fpc = td(tr, r.fat_pendente ? fBRL(r.fat_pendente) : (r.fat_pendente_nulo ? 'não informado' : '—'), 'num');
       if (r.fat_pendente && ['Em encerramento','Encerrado'].includes(r.fase)) { fpc.style.color = 'var(--color-bad)'; fpc.title = 'Faturamento atrasado (projeto em fechamento)'; } else if (r.fat_pendente) fpc.title = 'A faturar (projeto em execução)';
+      const al = alocDe(r);
+      const agc = td(tr, '', 'num');
+      if (!window.GP_aloc) agc.textContent = '…';
+      else if (!al || !(al.projetos_conecta || []).length) { agc.textContent = '—'; agc.title = 'Projeto não encontrado no LG Conecta'; }
+      else {
+        agc.appendChild(document.createTextNode(fH(al.horas_futuras) + ' · ' + al.consultores_futuros + ' cons.'));
+        if (al.situacao && al.situacao !== 'OK') { agc.appendChild(document.createElement('br')); agc.appendChild(tag(al.situacao, (window.GP_alocSev || {})[al.situacao] || 'info')); }
+        agc.title = 'Conecta: ' + fH(al.horas_agenda) + ' agendadas no período (' + al.consultores + ' consultores), ' + fH(al.horas_futuras) + ' daqui para frente' + (al.cobertura_saldo !== null && al.cobertura_saldo !== undefined ? ' = ' + Math.round(al.cobertura_saldo * 100) + '% do saldo faturável' : '');
+      }
       td(tr, r.saude);
       const ac = td(tr, ''); if (r.alertas) r.alertas.split(' · ').forEach((a) => ac.appendChild(tag(a, SEV[a] || 'info'))); else ac.textContent = '—';
       td(tr, r.acao || '—', 'gp-acao');
       tb.appendChild(tr);
       const det = document.createElement('tr'); det.className = 'gp-detail'; det.hidden = true;
       const dc = td(det, (r.resumo ? 'Último acompanhamento: ' + r.resumo : 'Sem acompanhamento registrado no Salesforce.') + '  ·  Início ' + fData(r.inicio) + ' · Término ' + fData(r.termino) + (r.termino_original && r.desvio_prazo ? ' (original ' + fData(r.termino_original) + ', ' + (r.desvio_prazo > 0 ? '+' : '') + fInt(r.desvio_prazo) + ' dias)' : '') + ' · Planejadas ' + fH(r.horas_planejadas) + ' · Apontadas ' + fH(r.horas_apontadas));
+      if (al && (al.detalhe || []).length) {
+        const ad = document.createElement('div'); ad.className = 'gp-muted';
+        ad.textContent = 'Agenda no Conecta (' + (al.projetos_conecta || []).join(' + ') + '): ' + al.detalhe.map((c) => c.consultor + ' ' + fH(c.horas) + (c.futuras ? ' (' + fH(c.futuras) + ' a partir de hoje)' : '') + (c.terceiro ? ' [terceiro]' : '')).join(' · ');
+        dc.appendChild(ad);
+      }
       if (r.qualidade) dc.appendChild(Object.assign(document.createElement('div'), { className: 'gp-muted', textContent: 'Qualidade do dado: ' + r.qualidade }));
-      dc.colSpan = 13; tb.appendChild(det);
+      dc.colSpan = 14; tb.appendChild(det);
       tr.addEventListener('click', () => { det.hidden = !det.hidden; });
     });
   });
@@ -1793,5 +1815,6 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 <script src="assets/app-acesso.js"></script>
 <script src="assets/agenda.js"></script>
 <script src="assets/previsao.js"></script>
+<script src="assets/alocacao.js"></script>
 </body>
 </html>
