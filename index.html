@@ -435,8 +435,8 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 
     <div class="gp-card" id="card_golive" data-embeddable>
       <h3>Data de go-live × consumo de horas</h3>
-      <p class="gp-sub">Cada ponto é um projeto ativo, na data do último go-live, do tamanho das horas planejadas. À esquerda da linha da data-base o go-live já deveria ter acontecido: ponto cheio ali é go-live vencido e ainda pendente. Ponto vazado é go-live realizado.</p>
-      <p class="gp-muted"><b data-draw="gl_venc" data-source="golive_kpi" data-field="vencidos_pendentes" data-row="0">—</b> go-lives vencidos e pendentes · <b data-draw="gl_real" data-source="golive_kpi" data-field="realizados" data-row="0">—</b> realizados · <b data-draw="gl_prox" data-source="golive_kpi" data-field="proximos_60" data-row="0">—</b> nos próximos 60 dias · <b data-draw="gl_sem" data-source="golive_kpi" data-field="sem_data" data-row="0">—</b> sem data de go-live (fora do gráfico)</p>
+      <p class="gp-sub">Cada ponto é um projeto ativo, na data do último go-live, do tamanho das horas planejadas. Os projetos sem data de go-live ficam na faixa “Sem go-live”, à direita, na mesma escala de consumo. À esquerda da linha da data-base o go-live já deveria ter acontecido: ponto cheio ali é go-live vencido e ainda pendente. Ponto vazado é go-live realizado.</p>
+      <p class="gp-muted"><b data-draw="gl_venc" data-source="golive_kpi" data-field="vencidos_pendentes" data-row="0">—</b> go-lives vencidos e pendentes · <b data-draw="gl_real" data-source="golive_kpi" data-field="realizados" data-row="0">—</b> realizados · <b data-draw="gl_prox" data-source="golive_kpi" data-field="proximos_60" data-row="0">—</b> nos próximos 60 dias · <b data-draw="gl_sem" data-source="golive_kpi" data-field="sem_data" data-row="0">—</b> sem data de go-live (faixa à direita)</p>
       <div class="gp-chart" data-draw="scatter_gl" data-source="golive_sel"></div>
       <div class="gp-legend" id="leg_golive">
         <span><i class="gp-sw" data-fase="0"></i>Em planejamento</span>
@@ -445,6 +445,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
         <span><i class="gp-sw" data-fase="3"></i>Em encerramento</span>
         <span><i class="gp-sw gp-red"></i>Paralisado</span>
         <span><i class="gp-sw gp-ring"></i>Vazado: go-live realizado</span>
+        <span><i class="gp-sw" style="background:var(--superficie-3);border:1px dashed var(--linha)"></i>Faixa “Sem go-live”: projeto sem data cadastrada</span>
       </div>
     </div>
 
@@ -1445,19 +1446,33 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
     el.replaceChildren();
     if (d.status === 'error') { const p = document.createElement('p'); p.className = 'gp-err'; p.textContent = 'Não foi possível carregar os go-lives.'; el.appendChild(p); return; }
     if (d.status !== 'ok' || !d.data) { el.textContent = '—'; return; }
-    const rows = d.data.filter((r) => r.data_golive && r.horas_planejadas > 0);
-    if (!rows.length) { el.textContent = 'Nenhum projeto com data de go-live no filtro atual.'; return; }
+    const comData = d.data.filter((r) => Number.isFinite(Date.parse(r.data_golive)) && r.horas_planejadas > 0);
+    const semData = d.data.filter((r) => !Number.isFinite(Date.parse(r.data_golive)) && r.horas_planejadas > 0);
+    const rows = comData.concat(semData);
+    if (!rows.length) { el.textContent = 'Nenhum projeto ativo no filtro atual.'; return; }
     const kp = dash.data('kpi');
     const baseStr = kp.status === 'ok' && kp.data && kp.data[0] ? kp.data[0].data_base : '';
     const tBase = Date.parse(baseStr);
-    const ts = rows.map((r) => Date.parse(r.data_golive)).concat(Number.isFinite(tBase) ? [tBase] : []);
+    const ts = comData.map((r) => Date.parse(r.data_golive)).concat(Number.isFinite(tBase) ? [tBase] : []);
     const W = Math.max(280, el.clientWidth), H = 360, m = {t: 22, r: 16, b: 40, l: 46};
     const YMAX = 160;
-    const x = d3.scaleUtc().domain([new Date(d3.min(ts) - 20 * 864e5), new Date(d3.max(ts) + 20 * 864e5)]).range([m.l, W - m.r]);
+    // faixa à direita para os projetos sem data de go-live
+    const B = semData.length ? Math.min(120, Math.max(70, W * 0.1)) : 0, GAP = B ? 14 : 0;
+    const xFim = W - m.r - B - GAP;
+    const t0 = ts.length ? d3.min(ts) : Date.now(), t1 = ts.length ? d3.max(ts) : Date.now();
+    const x = d3.scaleUtc().domain([new Date(t0 - 20 * 864e5), new Date(t1 + 20 * 864e5)]).range([m.l, xFim]);
+    const xB0 = xFim + GAP, xBc = xB0 + B / 2;
+    const jit = (s) => { let k = 0; for (let i = 0; i < s.length; i++) k = (k * 31 + s.charCodeAt(i)) >>> 0; return ((k % 1000) / 1000 - 0.5) * (B - 24); };
+    const cx = (r) => Number.isFinite(Date.parse(r.data_golive)) ? x(new Date(Date.parse(r.data_golive))) : xBc + jit(r.projeto);
     const y = d3.scaleLinear().domain([0, YMAX]).range([H - m.b, m.t]);
     const rr = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.horas_planejadas) || 1]).range([3, 16]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-      .attr('aria-label', 'Dispersão de ' + rows.length + ' projetos ativos: data do último go-live contra percentual de horas consumidas');
+      .attr('aria-label', 'Dispersão de ' + rows.length + ' projetos ativos: data do último go-live contra percentual de horas consumidas' + (semData.length ? '; ' + semData.length + ' sem data de go-live na faixa à direita' : ''));
+    if (B) {
+      svg.append('rect').attr('x', xB0).attr('y', m.t).attr('width', B).attr('height', H - m.b - m.t).attr('rx', 8).style('fill', 'var(--superficie-3)').style('stroke', 'var(--linha)').style('stroke-dasharray', '3 3');
+      svg.append('text').attr('x', xBc).attr('y', H - m.b + 16).attr('text-anchor', 'middle').style('font-weight', 700).text('Sem go-live');
+      svg.append('text').attr('x', xBc).attr('y', H - m.b + 30).attr('text-anchor', 'middle').style('fill', 'var(--cds-text-secondary)').style('font-size', '11px').text(semData.length + (semData.length === 1 ? ' projeto' : ' projetos'));
+    }
     const nT = W < 420 ? 4 : W < 700 ? 6 : 9;
     const gx = svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(nT).tickFormat((t) => MESES[t.getUTCMonth()] + '/' + String(t.getUTCFullYear()).slice(2)));
     const gy = svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat((v) => v + (v === YMAX ? '%+' : '%')));
@@ -1471,21 +1486,22 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
       svg.append('text').attr('x', xb - 6).attr('y', m.t - 6).attr('text-anchor', 'end').text('← go-live vencido');
       svg.append('text').attr('x', xb + 6).attr('y', m.t - 6).text('a vencer →');
     }
-    svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text('Data do último go-live');
+    svg.append('text').attr('x', (m.l + xFim) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text('Data do último go-live');
     svg.append('text').attr('x', m.l + 6).attr('y', m.t + 10).text('% horas consumidas');
     const tip = document.createElement('div'); tip.className = 'gp-tip'; tip.hidden = true; el.appendChild(tip);
     const dots = svg.append('g').selectAll('circle').data(rows.slice().sort((a, b) => b.horas_planejadas - a.horas_planejadas)).join('circle')
-      .attr('cx', (r) => x(new Date(Date.parse(r.data_golive)))).attr('cy', (r) => y(Math.min(YMAX, r.pct_consumo)))
+      .attr('cx', cx).attr('cy', (r) => y(Math.min(YMAX, r.pct_consumo)))
       .attr('r', (r) => rr(r.horas_planejadas))
       .style('fill', (r) => r.realizado ? 'transparent' : corGl(r.fase)).style('fill-opacity', 0.7)
       .style('stroke', (r) => r.realizado ? corGl(r.fase) : 'var(--color-bg)').style('stroke-width', (r) => r.realizado ? 2 : 1).style('cursor', 'pointer')
+      .attr('tabindex', 0).attr('aria-label', (r) => r.projeto + ', ' + (r.data_golive ? 'go-live ' + fData(r.data_golive) : 'sem data de go-live') + ', consumo ' + fPct(r.pct_consumo))
       .on('mousemove', (ev, r) => {
         const [px, py] = d3.pointer(ev, el);
         tip.replaceChildren();
         const line = (t, b) => { const dv = document.createElement('div'); if (b) { const s = document.createElement('b'); s.textContent = t; dv.appendChild(s); } else dv.textContent = t; tip.appendChild(dv); };
         line(r.projeto, true);
         line(r.gp + ' · ' + r.fase);
-        let q = 'Go-live ' + fData(r.data_golive) + ' · ' + r.status_golive;
+        let q = r.data_golive ? 'Go-live ' + fData(r.data_golive) + ' · ' + r.status_golive : 'Sem data de go-live cadastrada no Salesforce';
         if (r.situacao === 'Vencido') q += ' · vencido há ' + fInt(r.dias_desde_golive) + ' dias';
         else if (r.situacao === 'Realizado' && r.dias_desde_golive > 0) q += ' · há ' + fInt(r.dias_desde_golive) + ' dias';
         else if (r.dias_desde_golive !== null && r.dias_desde_golive <= 0) q += ' · em ' + fInt(-r.dias_desde_golive) + ' dias';
