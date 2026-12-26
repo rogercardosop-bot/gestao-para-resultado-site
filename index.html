@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="lab-b" data-cc-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MaestrAI Enterprise V2 — Gestão para Resultado · Carteira EP 2.2</title>
+<title>MaestrAI · Command Center — Gestão para Resultado · Carteira EP 2.2</title>
 <link rel="icon" href="assets/marca/favicon.png" type="image/png">
 <style>
 @font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/bebas-neue-latin-400-normal.woff2) format("woff2")}
@@ -101,15 +101,19 @@ a{color:var(--azul)}
 <script src="assets/painel-runtime.js"></script>
 <script src="assets/supabase.min.js"></script>
   <link rel="stylesheet" href="assets/maestrai-enterprise-v2.css">
+<script src="assets/maestrai-command-theme.js?v=1"></script>
+<link rel="stylesheet" href="assets/maestrai-design-lab.css?v=1">
+<link rel="stylesheet" href="assets/maestrai-command-theme.css?v=1">
 </head>
 <body>
 <main class="login" id="login">
   <div class="login-moldura">
     <aside class="login-lado">
       <span class="mx-barra" aria-hidden="true"></span>
-      <p class="sobre">MaestrAI · Enterprise V2</p>
+      <p class="sobre">MaestrAI · Command Center</p>
       <h1 class="titulo">Inteligência para<br>gerir projetos.<br><span>Foco no resultado.</span></h1>
       <p class="desc">Consumo de horas por fase, alertas priorizados, encerramento e faturável × não faturável da carteira EP 2.2, atualizados todos os dias a partir do Salesforce.</p>
+      <div class="cc-theme-selector" role="group" aria-label="Tema visual"><button type="button" data-cc-set-theme="light" aria-pressed="true"><span class="cc-theme-icon" aria-hidden="true">☀</span>Claro</button><button type="button" data-cc-set-theme="dark" aria-pressed="false"><span class="cc-theme-icon" aria-hidden="true">☾</span>Escuro</button></div>
     </aside>
     <div class="login-centro">
       <form class="mx-card login-card" id="login-form" autocomplete="on">
@@ -151,7 +155,7 @@ a{color:var(--azul)}
 </main>
 <div id="dash-root" class="mx-app" hidden>
 <nav class="mx-side" aria-label="Menu principal">
-  <div class="marca"><img src="assets/marca/maestrai.png" alt="MaestrAI"><span class="titulo">Gestão para Resultado</span><small class="ec-edition">Enterprise V2</small></div>
+  <div class="marca"><img src="assets/marca/maestrai.png" alt="MaestrAI"><span class="titulo">Gestão para Resultado</span><small class="ec-edition">Command Center</small></div>
   <div class="mx-grupo" role="tablist" aria-label="Seções do painel">
     <p>MENU</p>
     <button class="gp-tab mx-item" role="tab" data-tab="visao" aria-selected="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Visão geral</button>
@@ -178,8 +182,9 @@ a{color:var(--azul)}
 </nav>
 <main class="mx-main">
   <header class="mx-card mx-topo">
-    <div class="ec-workspace"><strong>Inteligência de resultados</strong><small>MaestrAI Enterprise V2</small></div>
+    <div class="ec-workspace"><strong>Inteligência de resultados</strong><small>MaestrAI · Command Center</small></div>
     <div class="mx-carteira"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg><span>Carteira EP 2.2</span><small id="st-escopo"></small></div>
+    <div class="cc-theme-selector" role="group" aria-label="Tema visual"><button type="button" data-cc-set-theme="light" aria-pressed="true"><span class="cc-theme-icon" aria-hidden="true">☀</span>Claro</button><button type="button" data-cc-set-theme="dark" aria-pressed="false"><span class="cc-theme-icon" aria-hidden="true">☾</span>Escuro</button></div>
     <div class="mx-quem"><span class="mx-avatar" id="st-avatar" aria-hidden="true">·</span><span><b id="st-nome">—</b><span id="st-user">—</span></span></div>
   </header>
   <div class="mx-conteudo">
@@ -359,7 +364,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 </style>
 <div class="gp-wrap" data-read lang="pt-BR">
   <header id="topo">
-    <div class="ec-hero-heading"><span class="ec-eyebrow">Cockpit executivo</span><h1 class="gp-title">Carteira EP 2.2 — gestão de projetos</h1></div>
+    <div class="ec-hero-heading"><span class="ec-eyebrow">Centro de comando</span><h1 class="gp-title">Carteira EP 2.2 — gestão de projetos</h1></div>
     <p class="gp-lede" id="lede">Dos <b data-draw="k_ativos" data-source="kpi" data-field="ativos" data-row="0">—</b> projetos ativos, <b data-draw="k_vermelho" data-source="kpi" data-field="em_vermelho" data-row="0">—</b> têm risco grave (estouro, saldo negativo acima de 100 h, saúde em risco, encerramento travado ou faturamento atrasado). O consumo está em <b data-draw="k_consumo" data-source="kpi" data-field="consumo_pond" data-row="0">—</b> do plano aprovado e <b data-draw="k_consumo_esc" data-source="kpi" data-field="consumo_escopo" data-row="0">—</b> do escopo vendido; <b data-draw="k_vencidos" data-source="kpi" data-field="vencidos" data-row="0">—</b> têm término vencido e <b data-draw="k_enc_travado" data-source="kpi" data-field="enc_travado" data-row="0">—</b> estão em encerramento há mais de 60 dias.</p>
     <p class="gp-muted">Data-base dos dados: <span data-draw="k_data_base" data-source="kpi" data-field="data_base" data-row="0">—</span> (Salesforce, via JSON diário do Slack).</p>
   </header>
@@ -384,19 +389,6 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
   </div>
   <!-- VISÃO GERAL -->
   <section class="gp-sec" id="visao">
-    <div class="ec-module ec-performance">
-      <div class="ec-module-heading">
-        <h2>Desempenho da carteira</h2>
-        <span>Volume, consumo e faturamento</span>
-      </div>
-      <div class="gp-tiles ec-primary-grid">
-        <div class="gp-card gp-tile" id="t_ativos" data-embeddable><div class="gp-k">Projetos ativos</div><div class="gp-v" data-draw="t_ativos" data-source="kpi" data-field="ativos" data-row="0">—</div><div class="gp-n">exclui encerrados e cancelados</div></div>
-        <div class="gp-card gp-tile" id="t_consumo" data-embeddable><div class="gp-k">Consumo de horas</div><div class="gp-v" data-draw="t_consumo" data-source="kpi" data-field="consumo_pond" data-row="0">—</div><div class="gp-n">do plano aprovado · <b data-draw="t_consumo_esc" data-source="kpi" data-field="consumo_escopo" data-row="0">—</b> do escopo vendido</div></div>
-        <div class="gp-card gp-tile" id="t_saldo" data-embeddable><div class="gp-k">Saldo de horas faturáveis</div><div class="gp-v" data-draw="t_saldo" data-source="kpi" data-field="saldo_horas" data-row="0">—</div><div class="gp-n">líquido; <span data-draw="t_saldo_neg_n" data-source="kpi" data-field="saldo_neg_n" data-row="0">—</span> projetos negativos somam <span data-draw="t_saldo_neg_h" data-source="kpi" data-field="saldo_neg_h" data-row="0">—</span></div></div>
-        <div class="gp-card gp-tile" id="t_afat" data-embeddable><div class="gp-k">A faturar</div><div class="gp-v" data-draw="t_afat" data-source="kpi" data-field="a_faturar" data-row="0">—</div><div class="gp-n">projetos ativos ainda em execução (carteira)</div></div>
-      </div>
-    </div>
-
     <div class="ec-module ec-risk">
       <div class="ec-module-heading">
         <h2>Pontos de atenção</h2>
@@ -409,6 +401,19 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
         <div class="gp-card gp-tile is-warn" id="t_enc" data-embeddable><div class="gp-k">Encerramento &gt; 60 dias</div><div class="gp-v" data-draw="t_enc" data-source="kpi" data-field="enc_travado" data-row="0">—</div><div class="gp-n">de <span data-draw="t_enc_total" data-source="kpi" data-field="em_encerramento" data-row="0">—</span> em encerramento</div></div>
         <div class="gp-card gp-tile is-bad" id="t_fat" data-embeddable><div class="gp-k">Faturamento atrasado</div><div class="gp-v" data-draw="t_fat" data-source="kpi" data-field="fat_atrasado" data-row="0">—</div><div class="gp-n">pendente em projetos em encerramento ou encerrados</div></div>
         <div class="gp-card gp-tile is-warn" id="t_qual" data-embeddable><div class="gp-k">Qualidade do dado</div><div class="gp-v" data-draw="t_qual" data-source="kpi" data-field="qualidade_n" data-row="0">—</div><div class="gp-n">projetos ativos com cadastro incompleto (ver abaixo)</div></div>
+      </div>
+    </div>
+
+    <div class="ec-module ec-performance">
+      <div class="ec-module-heading">
+        <h2>Desempenho da carteira</h2>
+        <span>Volume, consumo e faturamento</span>
+      </div>
+      <div class="gp-tiles ec-primary-grid">
+        <div class="gp-card gp-tile" id="t_ativos" data-embeddable><div class="gp-k">Projetos ativos</div><div class="gp-v" data-draw="t_ativos" data-source="kpi" data-field="ativos" data-row="0">—</div><div class="gp-n">exclui encerrados e cancelados</div></div>
+        <div class="gp-card gp-tile" id="t_consumo" data-embeddable><div class="gp-k">Consumo de horas</div><div class="gp-v" data-draw="t_consumo" data-source="kpi" data-field="consumo_pond" data-row="0">—</div><div class="gp-n">do plano aprovado · <b data-draw="t_consumo_esc" data-source="kpi" data-field="consumo_escopo" data-row="0">—</b> do escopo vendido</div></div>
+        <div class="gp-card gp-tile" id="t_saldo" data-embeddable><div class="gp-k">Saldo de horas faturáveis</div><div class="gp-v" data-draw="t_saldo" data-source="kpi" data-field="saldo_horas" data-row="0">—</div><div class="gp-n">líquido; <span data-draw="t_saldo_neg_n" data-source="kpi" data-field="saldo_neg_n" data-row="0">—</span> projetos negativos somam <span data-draw="t_saldo_neg_h" data-source="kpi" data-field="saldo_neg_h" data-row="0">—</span></div></div>
+        <div class="gp-card gp-tile" id="t_afat" data-embeddable><div class="gp-k">A faturar</div><div class="gp-v" data-draw="t_afat" data-source="kpi" data-field="a_faturar" data-row="0">—</div><div class="gp-n">projetos ativos ainda em execução (carteira)</div></div>
       </div>
     </div>
 
