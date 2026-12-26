@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="lab-b">
+<html lang="pt-BR" class="lab-b" data-cc-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -101,7 +101,9 @@ a{color:var(--azul)}
 <script src="assets/painel-runtime.js"></script>
 <script src="assets/supabase.min.js"></script>
   <link rel="stylesheet" href="assets/maestrai-enterprise-v2.css">
+<script src="assets/maestrai-command-theme.js?v=1"></script>
 <link rel="stylesheet" href="assets/maestrai-design-lab.css?v=1">
+<link rel="stylesheet" href="assets/maestrai-command-theme.css?v=1">
 </head>
 <body>
 <main class="login" id="login">
@@ -112,6 +114,7 @@ a{color:var(--azul)}
       <h1 class="titulo">Inteligência para<br>gerir projetos.<br><span>Foco no resultado.</span></h1>
       <p class="desc">Consumo de horas por fase, alertas priorizados, encerramento e faturável × não faturável da carteira EP 2.2, atualizados todos os dias a partir do Salesforce.</p>
       <nav class="lab-entry-links" aria-label="Prototipos"><a href="design-lab.html">Comparar os 3 conceitos ↗</a><a href="index.html#visao">Portal atual</a></nav>
+      <div class="cc-theme-selector" role="group" aria-label="Tema visual"><button type="button" data-cc-set-theme="light" aria-pressed="true"><span class="cc-theme-icon" aria-hidden="true">☀</span>Claro</button><button type="button" data-cc-set-theme="dark" aria-pressed="false"><span class="cc-theme-icon" aria-hidden="true">☾</span>Escuro</button></div>
     </aside>
     <div class="login-centro">
       <form class="mx-card login-card" id="login-form" autocomplete="on">
@@ -183,6 +186,7 @@ a{color:var(--azul)}
   <header class="mx-card mx-topo">
     <div class="ec-workspace"><strong>Inteligência de resultados</strong><small>MaestrAI · Command Center</small></div>
     <div class="mx-carteira"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg><span>Carteira EP 2.2</span><small id="st-escopo"></small></div>
+    <div class="cc-theme-selector" role="group" aria-label="Tema visual"><button type="button" data-cc-set-theme="light" aria-pressed="true"><span class="cc-theme-icon" aria-hidden="true">☀</span>Claro</button><button type="button" data-cc-set-theme="dark" aria-pressed="false"><span class="cc-theme-icon" aria-hidden="true">☾</span>Escuro</button></div>
     <div class="mx-quem"><span class="mx-avatar" id="st-avatar" aria-hidden="true">·</span><span><b id="st-nome">—</b><span id="st-user">—</span></span></div>
   </header>
   <div class="mx-conteudo">
