@@ -188,7 +188,7 @@
   function desenharLog(linhas) {
     var nomes = {};
     usuarios.forEach(function (u) { nomes[u.email] = u.nome; });
-    var EV = { abriu_painel: 'Abriu o painel', senha_definida: 'Criou a senha', carga_dados: 'Carregou dados', usuario_criado: 'Liberou usuário',
+    var EV = { abriu_painel: 'Abriu o painel', exportacao: 'Exportou para Excel', carga_alocacao: 'Carregou agenda do Conecta', senha_definida: 'Criou a senha', carga_dados: 'Carregou dados', usuario_criado: 'Liberou usuário',
       usuario_alterado: 'Alterou usuário', usuario_removido: 'Removeu usuário', link_gerado: 'Gerou link de acesso', primeiro_acesso: 'Primeiro acesso' };
     var tb = $('ac-log'); tb.replaceChildren();
     if (!linhas.length) { var tr0 = document.createElement('tr'); var c = td(tr0, 'Sem eventos ainda.'); c.colSpan = 4; tb.appendChild(tr0); return; }

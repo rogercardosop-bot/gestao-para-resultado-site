@@ -105,8 +105,8 @@ a{color:var(--azul)}
 .gp-dlg-x{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--color-fg-muted,#666);align-self:flex-start}
 .gp-dlg-body{overflow:auto;padding:4px 22px 8px;flex:1}
 .gp-dlg-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 22px 16px;border-top:1px solid var(--cds-border,#e5e7eb)}
-.gp-dlg-body:focus{outline:none}.gp-dlg-body th.gpi-sort{white-space:normal}.gp-dlg-body .gp-table{width:100%;table-layout:fixed}.gp-dlg-body td,.gp-dlg-body th{overflow-wrap:anywhere}.gp-dlg-body td.gp-acao{min-width:0;max-width:none}
-.gp-dlg-body th:nth-child(1){width:21%}.gp-dlg-body th:nth-child(2){width:6%}.gp-dlg-body th:nth-child(3){width:10%}.gp-dlg-body th:nth-child(4){width:9%}.gp-dlg-body th:nth-child(5){width:7%}.gp-dlg-body th:nth-child(6){width:7%}.gp-dlg-body th:nth-child(7){width:9%}.gp-dlg-body th:nth-child(8){width:14%}.gp-dlg-body th:nth-child(9){width:17%}.gp-dlg-body .gp-tag{white-space:normal;text-align:left}
+.gp-dlg-body:focus{outline:none}.gp-dlg-body th.gpi-sort,.gp-dlg-body .gp-table th{white-space:normal !important}.gp-dlg-body .gp-table{width:100%;table-layout:fixed}.gp-dlg-body td,.gp-dlg-body th{overflow-wrap:anywhere}.gp-dlg-body td.gp-acao{min-width:0;max-width:none}
+.gp-dlg-body th:nth-child(1){width:19%}.gp-dlg-body th:nth-child(2){width:6%}.gp-dlg-body th:nth-child(3){width:10%}.gp-dlg-body th:nth-child(4){width:9%}.gp-dlg-body th:nth-child(5){width:7%}.gp-dlg-body th:nth-child(6){width:7%}.gp-dlg-body th:nth-child(7){width:11%}.gp-dlg-body th:nth-child(8){width:14%}.gp-dlg-body th:nth-child(9){width:17%}.gp-dlg-body .gp-tag{white-space:normal;text-align:left}
 .gp-dlg-x:focus{outline:none}.gp-dlg-x:focus-visible{outline:2px solid var(--azul)}
 .gp-chip{color:var(--color-fg)}.gp-chip-x{border:0;background:none;color:var(--azul,#1f4fd1);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
 </style>
@@ -1673,7 +1673,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
     dlg.querySelector('.gp-dlg-sub').textContent = fInt(rs.length) + (rs.length === 1 ? ' projeto' : ' projetos') + ' no filtro atual, do mais prioritário para o menos.' + (trecho ? ' Regra: ' + trecho.split(':').slice(1).join(':').trim().replace(/\.?$/, '.') : '');
     const tb = dlg.querySelector('tbody'); tb.replaceChildren();
     rs.forEach((r) => {
-      const tr = document.createElement('tr');
+      const tr = document.createElement('tr'); tr.setAttribute('data-key', enc(r.projeto));
       const pc = td(tr, '', 'gp-proj'); const b = document.createElement('div'); b.textContent = r.projeto; pc.appendChild(b); const c = document.createElement('div'); c.className = 'gp-muted'; c.textContent = r.cliente || ''; pc.appendChild(c);
       td(tr, L.format(',.1f')(r.prioridade), 'num'); td(tr, r.gp); td(tr, r.fase);
       td(tr, consumoCell(r.pct_consumo), 'num'); td(tr, fInt(r.saldo_horas), 'num');
@@ -1899,5 +1899,6 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 <script src="assets/alocacao.js"></script>
 <script src="assets/glossario.js"></script>
 <script src="assets/info-campos.js"></script>
+<script src="assets/exportar.js"></script>
 </body>
 </html>
