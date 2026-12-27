@@ -440,7 +440,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 
     <div class="gp-card" id="card_scatter" data-embeddable>
       <h3>Consumo de horas × andamento</h3>
-      <p class="gp-sub">Cada ponto é um projeto ativo, do tamanho das horas planejadas. Acima da diagonal o projeto gasta horas mais rápido do que avança; acima da linha de 100% já estourou.</p>
+      <p class="gp-sub">Cada ponto é um projeto ativo, do tamanho das horas planejadas. Acima da diagonal o projeto gasta horas mais rápido do que avança; acima da linha de 100% já estourou. Em rosa, na faixa “Sem data” à direita, ficam os projetos sem data de início ou de término no Salesforce, na mesma escala de consumo.</p>
       <div class="gp-ctrl">
         <label>Comparar consumo com
           <select class="dash-select" id="sel_eixo" aria-label="Eixo horizontal">
@@ -456,6 +456,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
         <span><i class="gp-sw" data-fase="2"></i>Homologação</span>
         <span><i class="gp-sw" data-fase="3"></i>Em encerramento</span>
         <span><i class="gp-sw" data-fase="4"></i>Paralisado</span>
+        <span id="leg_semdata"><i class="gp-sw" style="background:#F472B6;box-shadow:inset 0 0 0 1.5px #BE185D"></i>Sem data de início ou término (faixa à direita)</span>
       </div>
     </div>
 
@@ -1422,35 +1423,50 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
     if (d.status === 'error') { const p = document.createElement('p'); p.className = 'gp-err'; p.textContent = 'Não foi possível carregar os projetos.'; el.appendChild(p); return; }
     if (d.status !== 'ok') { el.textContent = '—'; return; }
     const xKey = eixo === 'prazo' ? 'pct_prazo' : 'pct_efetivo';
-    const rows = d.data.filter((r) => r.ativo && r.horas_planejadas > 0 && r[xKey] !== null);
+    const todos = d.data.filter((r) => r.ativo && r.horas_planejadas > 0);
+    const rows = todos.filter((r) => r[xKey] !== null);
+    const semData = todos.filter((r) => r[xKey] === null);   // sem início/término válidos: ficam na faixa rosa à direita
+    const ROSA = '#F472B6', ROSA_B = '#BE185D';
     const W = Math.max(280, el.clientWidth), H = 360, m = {t: 14, r: 16, b: 40, l: 46};
     const XMAX = 200, YMAX = 160;
-    const x = d3.scaleLinear().domain([0, XMAX]).range([m.l, W - m.r]);
+    const B = semData.length ? Math.min(110, Math.max(64, W * 0.09)) : 0, GAP = B ? 14 : 0;
+    const xFim = W - m.r - B - GAP, xBi = W - m.r - B, xBc = xBi + B / 2;
+    const x = d3.scaleLinear().domain([0, XMAX]).range([m.l, xFim]);
+    const jit = (t) => { let k = 0; for (let i = 0; i < t.length; i++) k = (k * 31 + t.charCodeAt(i)) >>> 0; return ((k % 1000) / 1000 - 0.5) * (B - 22); };
+    const falta = (r) => { const fi = !Number.isFinite(Date.parse(r.inicio)), ff = !Number.isFinite(Date.parse(r.termino)); return fi && ff ? 'Falta data de início e de término' : fi ? 'Falta data de início' : ff ? 'Falta data de término' : 'Término antes do início'; };
     const y = d3.scaleLinear().domain([0, YMAX]).range([H - m.b, m.t]);
     const rr = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.horas_planejadas) || 1]).range([3, 16]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-      .attr('aria-label', 'Dispersão de ' + rows.length + ' projetos ativos: consumo de horas contra ' + (eixo === 'prazo' ? 'prazo decorrido' : 'percentual concluído efetivo'));
+      .attr('aria-label', 'Dispersão de ' + (rows.length + semData.length) + ' projetos ativos: consumo de horas contra ' + (eixo === 'prazo' ? 'prazo decorrido' : 'percentual concluído efetivo') + (semData.length ? '; ' + semData.length + ' sem data, em rosa à direita' : ''));
     const gx = svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 8).tickFormat((v) => v + (v === XMAX ? '%+' : '%')));
     const gy = svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat((v) => v + (v === YMAX ? '%+' : '%')));
     [gx, gy].forEach((g) => { g.selectAll('path,line').style('stroke', 'var(--cds-chart-axis)'); g.selectAll('text').style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)'); });
     svg.append('g').selectAll('line').data(y.ticks(6)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
     svg.append('line').attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(YMAX)).attr('y2', y(YMAX)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 4');
+    if (B) {
+      svg.append('rect').attr('x', xBi).attr('y', m.t).attr('width', B).attr('height', H - m.b - m.t).attr('rx', 8).style('fill', ROSA).style('fill-opacity', 0.08).style('stroke', ROSA).style('stroke-opacity', 0.45).style('stroke-dasharray', '3 3');
+      svg.append('text').attr('x', xBc).attr('y', H - m.b + 16).attr('text-anchor', 'middle').style('fill', ROSA_B).style('font-weight', 700).text('Sem data');
+      svg.append('text').attr('x', xBc).attr('y', H - m.b + 30).attr('text-anchor', 'middle').style('fill', ROSA_B).text(semData.length + (semData.length === 1 ? ' projeto' : ' projetos'));
+    }
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100)).attr('y2', y(100)).style('stroke', 'var(--cds-chart-status-critical)').style('stroke-dasharray', '2 3');
-    svg.append('text').attr('x', W - m.r).attr('y', y(100) - 5).attr('text-anchor', 'end').text('100% das horas');
-    svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(eixo === 'prazo' ? '% do prazo decorrido' : '% concluído efetivo');
+    svg.append('text').attr('x', xFim).attr('y', y(100) - 5).attr('text-anchor', 'end').text('100% das horas');
+    svg.append('text').attr('x', (m.l + xFim) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(eixo === 'prazo' ? '% do prazo decorrido' : '% concluído efetivo');
     svg.append('text').attr('x', m.l + 6).attr('y', m.t + 10).text('% horas consumidas');
     const tip = document.createElement('div'); tip.className = 'gp-tip'; tip.hidden = true; el.appendChild(tip);
-    const dots = svg.append('g').selectAll('circle').data(rows.slice().sort((a, b) => b.horas_planejadas - a.horas_planejadas)).join('circle')
-      .attr('cx', (r) => x(Math.min(XMAX, r[xKey]))).attr('cy', (r) => y(Math.min(YMAX, r.pct_consumo)))
-      .attr('r', (r) => rr(r.horas_planejadas))
-      .style('fill', (r) => corFase(r.fase)).style('fill-opacity', 0.7).style('stroke', 'var(--color-bg)').style('stroke-width', 1).style('cursor', 'pointer')
+    const rr2 = d3.scaleSqrt().domain([0, d3.max(todos, (r) => r.horas_planejadas) || 1]).range([3, 16]);
+    const dots = svg.append('g').selectAll('circle').data(todos.slice().sort((a, b) => b.horas_planejadas - a.horas_planejadas)).join('circle')
+      .attr('cx', (r) => r[xKey] === null ? xBc + jit(r.projeto) : x(Math.min(XMAX, r[xKey]))).attr('cy', (r) => y(Math.min(YMAX, r.pct_consumo)))
+      .attr('r', (r) => Math.min(rr2(r.horas_planejadas), r[xKey] === null ? B / 2 - 4 : 99))
+      .style('fill', (r) => r[xKey] === null ? ROSA : corFase(r.fase)).style('fill-opacity', (r) => r[xKey] === null ? 0.8 : 0.7)
+      .style('stroke', (r) => r[xKey] === null ? ROSA_B : 'var(--color-bg)').style('stroke-width', (r) => r[xKey] === null ? 1.5 : 1).style('cursor', 'pointer')
       .on('mousemove', (ev, r) => {
         const [px, py] = d3.pointer(ev, el);
         tip.replaceChildren();
         const line = (t, b) => { const dv = document.createElement('div'); if (b) { const s = document.createElement('b'); s.textContent = t; dv.appendChild(s); } else dv.textContent = t; tip.appendChild(dv); };
         line(r.projeto, true);
         line(r.gp + ' · ' + r.fase);
-        line('Consumo ' + fPct(r.pct_consumo) + ' · ' + (eixo === 'prazo' ? 'Prazo ' : 'Efetivo ') + fPct(r[xKey]));
+        if (r[xKey] === null) { line('Consumo ' + fPct(r.pct_consumo)); const dv = document.createElement('div'); dv.style.color = ROSA_B; dv.style.fontWeight = '700'; dv.textContent = falta(r) + ' no Salesforce: sem como calcular o prazo decorrido'; tip.appendChild(dv); }
+        else line('Consumo ' + fPct(r.pct_consumo) + ' · ' + (eixo === 'prazo' ? 'Prazo decorrido ' : 'Efetivo ') + fPct(r[xKey]));
         line('Planejadas ' + fH(r.horas_planejadas) + ' · Saldo ' + fH(r.saldo_horas));
         if (r.alertas) line(r.alertas);
         tip.hidden = false;
@@ -1460,7 +1476,8 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
       })
       .on('mouseleave', () => { tip.hidden = true; })
       .on('click', (ev, r) => { dash.setParams({gp: r.gp}); showTab('fila'); });
-    if (!reduced && !animou && rows.length) { animou = true; dots.style('opacity', 0).transition().duration(500).style('opacity', 1); }
+    const lsd = document.getElementById('leg_semdata'); if (lsd) lsd.hidden = !semData.length;
+    if (!reduced && !animou && todos.length) { animou = true; dots.style('opacity', 0).transition().duration(500).style('opacity', 1); }
   });
 
   // Go-live scatter
