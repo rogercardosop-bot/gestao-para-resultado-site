@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="lab-b" data-cc-theme="light">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MaestrAI · Command Center — Gestão para Resultado · Carteira EP 2.2</title>
+<title>Gestão para Resultado — Carteira EP 2.2</title>
 <link rel="icon" href="assets/marca/favicon.png" type="image/png">
 <style>
 @font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/bebas-neue-latin-400-normal.woff2) format("woff2")}
@@ -96,24 +96,45 @@ a{color:var(--azul)}
 .mx-conteudo{background:var(--superficie-2);border-radius:18px;padding:16px;flex:1}
 @media(min-width:900px){.mx-conteudo{padding:20px}}
 @media print{body{background:#fff}.mx-side,.mx-topo{display:none!important}.mx-app,.mx-conteudo{background:#fff}}
+.gp-dlg{border:0;border-radius:16px;padding:0;width:min(1340px,96vw);max-height:86vh;box-shadow:0 18px 60px rgba(0,0,0,.28);color:var(--color-fg);background:var(--cds-surface,#fff)}
+.gp-dlg::backdrop{background:rgba(10,20,50,.38)}
+.gp-dlg[open]{display:flex;flex-direction:column}
+.gp-dlg-head{display:flex;justify-content:space-between;gap:16px;padding:18px 22px 6px}
+.gp-dlg-tit .gp-tag{font-size:15px;padding:4px 10px}
+.gp-dlg-sub{margin:8px 0 0;max-width:820px}
+.gp-dlg-x{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--color-fg-muted,#666);align-self:flex-start}
+.gp-dlg-body{overflow:auto;padding:4px 22px 8px;flex:1}
+.gp-dlg-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 22px 16px;border-top:1px solid var(--cds-border,#e5e7eb)}
+.gp-dlg-body:focus{outline:none}.gp-dlg-body th.gpi-sort{white-space:normal}.gp-dlg-body .gp-table{width:100%;table-layout:fixed}.gp-dlg-body td,.gp-dlg-body th{overflow-wrap:anywhere}.gp-dlg-body td.gp-acao{min-width:0;max-width:none}
+.gp-dlg-body th:nth-child(1){width:21%}.gp-dlg-body th:nth-child(2){width:6%}.gp-dlg-body th:nth-child(3){width:10%}.gp-dlg-body th:nth-child(4){width:9%}.gp-dlg-body th:nth-child(5){width:7%}.gp-dlg-body th:nth-child(6){width:7%}.gp-dlg-body th:nth-child(7){width:9%}.gp-dlg-body th:nth-child(8){width:14%}.gp-dlg-body th:nth-child(9){width:17%}.gp-dlg-body .gp-tag{white-space:normal;text-align:left}
+.gp-dlg-x:focus{outline:none}.gp-dlg-x:focus-visible{outline:2px solid var(--azul)}
+.gp-chip{color:var(--color-fg)}.gp-chip-x{border:0;background:none;color:var(--azul,#1f4fd1);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
 </style>
 <script src="assets/d3.v7.min.js"></script>
 <script src="assets/painel-runtime.js"></script>
+<dialog id="dlg_alerta" class="gp-dlg" aria-labelledby="dlg_alerta_tit">
+  <div class="gp-dlg-head">
+    <div><div class="gp-dlg-tit" id="dlg_alerta_tit"></div><p class="gp-dlg-sub gp-muted"></p></div>
+    <button type="button" class="gp-dlg-x" aria-label="Fechar" onclick="this.closest('dialog').close()">×</button>
+  </div>
+  <div class="gp-dlg-body" tabindex="-1" autofocus>
+    <table class="gp-table" aria-label="Projetos do alerta">
+      <thead><tr><th>Projeto</th><th class="num">Prior.</th><th>GP</th><th>Fase</th><th class="num">Consumo</th><th class="num">Saldo h</th><th class="num">A faturar / atrasado</th><th>Outros alertas</th><th>Próxima ação sugerida</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="gp-dlg-foot"><button type="button" class="gp-dlg-fila mx-btn mx-pri">Abrir na Fila de ação</button><button type="button" class="mx-btn mx-sec" onclick="this.closest('dialog').close()">Fechar</button></div>
+</dialog>
 <script src="assets/supabase.min.js"></script>
-  <link rel="stylesheet" href="assets/maestrai-enterprise-v2.css">
-<script src="assets/maestrai-command-theme.js?v=1"></script>
-<link rel="stylesheet" href="assets/maestrai-design-lab.css?v=1">
-<link rel="stylesheet" href="assets/maestrai-command-theme.css?v=1">
 </head>
 <body>
 <main class="login" id="login">
   <div class="login-moldura">
     <aside class="login-lado">
       <span class="mx-barra" aria-hidden="true"></span>
-      <p class="sobre">MaestrAI · Command Center</p>
-      <h1 class="titulo">Inteligência para<br>gerir projetos.<br><span>Foco no resultado.</span></h1>
+      <p class="sobre">MaestrAI · Gestão para Resultado</p>
+      <h1 class="titulo">Sua carteira<br>de projetos,<br><span>sob controle.</span></h1>
       <p class="desc">Consumo de horas por fase, alertas priorizados, encerramento e faturável × não faturável da carteira EP 2.2, atualizados todos os dias a partir do Salesforce.</p>
-      <div class="cc-theme-selector" role="group" aria-label="Tema visual"><button type="button" data-cc-set-theme="light" aria-pressed="true"><span class="cc-theme-icon" aria-hidden="true">☀</span>Claro</button><button type="button" data-cc-set-theme="dark" aria-pressed="false"><span class="cc-theme-icon" aria-hidden="true">☾</span>Escuro</button></div>
     </aside>
     <div class="login-centro">
       <form class="mx-card login-card" id="login-form" autocomplete="on">
@@ -155,7 +176,7 @@ a{color:var(--azul)}
 </main>
 <div id="dash-root" class="mx-app" hidden>
 <nav class="mx-side" aria-label="Menu principal">
-  <div class="marca"><img src="assets/marca/maestrai.png" alt="MaestrAI"><span class="titulo">Gestão para Resultado</span><small class="ec-edition">Command Center</small></div>
+  <div class="marca"><img src="assets/marca/maestrai.png" alt="MaestrAI"><span class="titulo">Gestão para Resultado</span></div>
   <div class="mx-grupo" role="tablist" aria-label="Seções do painel">
     <p>MENU</p>
     <button class="gp-tab mx-item" role="tab" data-tab="visao" aria-selected="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Visão geral</button>
@@ -182,9 +203,7 @@ a{color:var(--azul)}
 </nav>
 <main class="mx-main">
   <header class="mx-card mx-topo">
-    <div class="ec-workspace"><strong>Inteligência de resultados</strong><small>MaestrAI · Command Center</small></div>
     <div class="mx-carteira"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg><span>Carteira EP 2.2</span><small id="st-escopo"></small></div>
-    <div class="cc-theme-selector" role="group" aria-label="Tema visual"><button type="button" data-cc-set-theme="light" aria-pressed="true"><span class="cc-theme-icon" aria-hidden="true">☀</span>Claro</button><button type="button" data-cc-set-theme="dark" aria-pressed="false"><span class="cc-theme-icon" aria-hidden="true">☾</span>Escuro</button></div>
     <div class="mx-quem"><span class="mx-avatar" id="st-avatar" aria-hidden="true">·</span><span><b id="st-nome">—</b><span id="st-user">—</span></span></div>
   </header>
   <div class="mx-conteudo">
@@ -364,7 +383,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 </style>
 <div class="gp-wrap" data-read lang="pt-BR">
   <header id="topo">
-    <div class="ec-hero-heading"><span class="ec-eyebrow">Centro de comando</span><h1 class="gp-title">Carteira EP 2.2 — gestão de projetos</h1></div>
+    <h1 class="gp-title">Carteira EP 2.2 — gestão de projetos</h1>
     <p class="gp-lede" id="lede">Dos <b data-draw="k_ativos" data-source="kpi" data-field="ativos" data-row="0">—</b> projetos ativos, <b data-draw="k_vermelho" data-source="kpi" data-field="em_vermelho" data-row="0">—</b> têm risco grave (estouro, saldo negativo acima de 100 h, saúde em risco, encerramento travado ou faturamento atrasado). O consumo está em <b data-draw="k_consumo" data-source="kpi" data-field="consumo_pond" data-row="0">—</b> do plano aprovado e <b data-draw="k_consumo_esc" data-source="kpi" data-field="consumo_escopo" data-row="0">—</b> do escopo vendido; <b data-draw="k_vencidos" data-source="kpi" data-field="vencidos" data-row="0">—</b> têm término vencido e <b data-draw="k_enc_travado" data-source="kpi" data-field="enc_travado" data-row="0">—</b> estão em encerramento há mais de 60 dias.</p>
     <p class="gp-muted">Data-base dos dados: <span data-draw="k_data_base" data-source="kpi" data-field="data_base" data-row="0">—</span> (Salesforce, via JSON diário do Slack).</p>
   </header>
@@ -389,41 +408,26 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
   </div>
   <!-- VISÃO GERAL -->
   <section class="gp-sec" id="visao">
-    <div class="ec-module ec-risk">
-      <div class="ec-module-heading">
-        <h2>Pontos de atenção</h2>
-        <span>Desvios que exigem acompanhamento</span>
-      </div>
-      <div class="gp-tiles ec-risk-grid">
-        <div class="gp-card gp-tile is-bad" id="t_estouro" data-embeddable><div class="gp-k">Estouro de horas (&gt;100%)</div><div class="gp-v" data-draw="t_estouro" data-source="kpi" data-field="estouro" data-row="0">—</div><div class="gp-n">consumo &gt; 100% · mais <span data-draw="t_saldo_neg_al" data-source="kpi" data-field="saldo_neg_alerta" data-row="0">—</span> com saldo negativo</div></div>
-        <div class="gp-card gp-tile is-warn" id="t_vencidos" data-embeddable><div class="gp-k">Término vencido</div><div class="gp-v" data-draw="t_vencidos" data-source="kpi" data-field="vencidos" data-row="0">—</div><div class="gp-n">data fim &lt; data-base</div></div>
-        <div class="gp-card gp-tile is-warn" id="t_replan" data-embeddable><div class="gp-k">Prazo replanejado</div><div class="gp-v" data-draw="t_replan" data-source="kpi" data-field="replan_n" data-row="0">—</div><div class="gp-n">de <span data-draw="t_replan_base" data-source="kpi" data-field="replan_base" data-row="0">—</span> com data original · em média +<span data-draw="t_replan_media" data-source="kpi" data-field="replan_media" data-row="0">—</span> dias</div></div>
-        <div class="gp-card gp-tile is-warn" id="t_enc" data-embeddable><div class="gp-k">Encerramento &gt; 60 dias</div><div class="gp-v" data-draw="t_enc" data-source="kpi" data-field="enc_travado" data-row="0">—</div><div class="gp-n">de <span data-draw="t_enc_total" data-source="kpi" data-field="em_encerramento" data-row="0">—</span> em encerramento</div></div>
-        <div class="gp-card gp-tile is-bad" id="t_fat" data-embeddable><div class="gp-k">Faturamento atrasado</div><div class="gp-v" data-draw="t_fat" data-source="kpi" data-field="fat_atrasado" data-row="0">—</div><div class="gp-n">pendente em projetos em encerramento ou encerrados</div></div>
-        <div class="gp-card gp-tile is-warn" id="t_qual" data-embeddable><div class="gp-k">Qualidade do dado</div><div class="gp-v" data-draw="t_qual" data-source="kpi" data-field="qualidade_n" data-row="0">—</div><div class="gp-n">projetos ativos com cadastro incompleto (ver abaixo)</div></div>
-      </div>
+    <div class="gp-tiles">
+      <div class="gp-card gp-tile" id="t_ativos" data-embeddable><div class="gp-k">Projetos ativos</div><div class="gp-v" data-draw="t_ativos" data-source="kpi" data-field="ativos" data-row="0">—</div><div class="gp-n">exclui encerrados e cancelados</div></div>
+      <div class="gp-card gp-tile" id="t_consumo" data-embeddable><div class="gp-k">Consumo de horas</div><div class="gp-v" data-draw="t_consumo" data-source="kpi" data-field="consumo_pond" data-row="0">—</div><div class="gp-n">do plano aprovado · <b data-draw="t_consumo_esc" data-source="kpi" data-field="consumo_escopo" data-row="0">—</b> do escopo vendido</div></div>
+      <div class="gp-card gp-tile" id="t_saldo" data-embeddable><div class="gp-k">Saldo de horas faturáveis</div><div class="gp-v" data-draw="t_saldo" data-source="kpi" data-field="saldo_horas" data-row="0">—</div><div class="gp-n">líquido; <span data-draw="t_saldo_neg_n" data-source="kpi" data-field="saldo_neg_n" data-row="0">—</span> projetos negativos somam <span data-draw="t_saldo_neg_h" data-source="kpi" data-field="saldo_neg_h" data-row="0">—</span></div></div>
+      <div class="gp-card gp-tile is-bad" id="t_estouro" data-embeddable><div class="gp-k">Estouro de horas (&gt;100%)</div><div class="gp-v" data-draw="t_estouro" data-source="kpi" data-field="estouro" data-row="0">—</div><div class="gp-n">consumo &gt; 100% · mais <span data-draw="t_saldo_neg_al" data-source="kpi" data-field="saldo_neg_alerta" data-row="0">—</span> com saldo negativo</div></div>
+      <div class="gp-card gp-tile is-warn" id="t_vencidos" data-embeddable><div class="gp-k">Término vencido</div><div class="gp-v" data-draw="t_vencidos" data-source="kpi" data-field="vencidos" data-row="0">—</div><div class="gp-n">data fim &lt; data-base</div></div>
+      <div class="gp-card gp-tile is-warn" id="t_replan" data-embeddable><div class="gp-k">Prazo replanejado</div><div class="gp-v" data-draw="t_replan" data-source="kpi" data-field="replan_n" data-row="0">—</div><div class="gp-n">de <span data-draw="t_replan_base" data-source="kpi" data-field="replan_base" data-row="0">—</span> com data original · em média +<span data-draw="t_replan_media" data-source="kpi" data-field="replan_media" data-row="0">—</span> dias</div></div>
+      <div class="gp-card gp-tile is-warn" id="t_enc" data-embeddable><div class="gp-k">Encerramento &gt; 60 dias</div><div class="gp-v" data-draw="t_enc" data-source="kpi" data-field="enc_travado" data-row="0">—</div><div class="gp-n">de <span data-draw="t_enc_total" data-source="kpi" data-field="em_encerramento" data-row="0">—</span> em encerramento</div></div>
+      <div class="gp-card gp-tile" id="t_afat" data-embeddable><div class="gp-k">A faturar</div><div class="gp-v" data-draw="t_afat" data-source="kpi" data-field="a_faturar" data-row="0">—</div><div class="gp-n">projetos ativos ainda em execução (carteira)</div></div>
+      <div class="gp-card gp-tile is-bad" id="t_fat" data-embeddable><div class="gp-k">Faturamento atrasado</div><div class="gp-v" data-draw="t_fat" data-source="kpi" data-field="fat_atrasado" data-row="0">—</div><div class="gp-n">pendente em projetos em encerramento ou encerrados</div></div>
+      <div class="gp-card gp-tile is-warn" id="t_qual" data-embeddable><div class="gp-k">Qualidade do dado</div><div class="gp-v" data-draw="t_qual" data-source="kpi" data-field="qualidade_n" data-row="0">—</div><div class="gp-n">projetos ativos com cadastro incompleto (ver abaixo)</div></div>
     </div>
 
-    <div class="ec-module ec-performance">
-      <div class="ec-module-heading">
-        <h2>Desempenho da carteira</h2>
-        <span>Volume, consumo e faturamento</span>
-      </div>
-      <div class="gp-tiles ec-primary-grid">
-        <div class="gp-card gp-tile" id="t_ativos" data-embeddable><div class="gp-k">Projetos ativos</div><div class="gp-v" data-draw="t_ativos" data-source="kpi" data-field="ativos" data-row="0">—</div><div class="gp-n">exclui encerrados e cancelados</div></div>
-        <div class="gp-card gp-tile" id="t_consumo" data-embeddable><div class="gp-k">Consumo de horas</div><div class="gp-v" data-draw="t_consumo" data-source="kpi" data-field="consumo_pond" data-row="0">—</div><div class="gp-n">do plano aprovado · <b data-draw="t_consumo_esc" data-source="kpi" data-field="consumo_escopo" data-row="0">—</b> do escopo vendido</div></div>
-        <div class="gp-card gp-tile" id="t_saldo" data-embeddable><div class="gp-k">Saldo de horas faturáveis</div><div class="gp-v" data-draw="t_saldo" data-source="kpi" data-field="saldo_horas" data-row="0">—</div><div class="gp-n">líquido; <span data-draw="t_saldo_neg_n" data-source="kpi" data-field="saldo_neg_n" data-row="0">—</span> projetos negativos somam <span data-draw="t_saldo_neg_h" data-source="kpi" data-field="saldo_neg_h" data-row="0">—</span></div></div>
-        <div class="gp-card gp-tile" id="t_afat" data-embeddable><div class="gp-k">A faturar</div><div class="gp-v" data-draw="t_afat" data-source="kpi" data-field="a_faturar" data-row="0">—</div><div class="gp-n">projetos ativos ainda em execução (carteira)</div></div>
-      </div>
+    <div class="gp-card" id="card_qualidade" data-embeddable>
+      <h3>Qualidade do dado</h3>
+      <p class="gp-sub">Problemas de cadastro no Salesforce. Ficam fora da pontuação de risco para não esconder os riscos reais de entrega; corrigir o cadastro faz o projeto sair desta lista na próxima carga. Clique num item para ver os projetos.</p>
+      <div data-draw="qualidade" data-source="qualidade"></div>
     </div>
 
-    <div class="ec-module ec-diagnostic">
-      <div class="ec-module-heading">
-        <h2>Diagnóstico do portfólio</h2>
-        <span>Identifique a origem dos desvios</span>
-      </div>
-      <div class="ec-diagnostic-grid">
-        <div class="gp-card" id="card_matriz" data-embeddable>
+    <div class="gp-card" id="card_matriz" data-embeddable>
       <h3>Fase × consumo de horas</h3>
       <p class="gp-sub">Quantos projetos ativos estão em cada faixa de consumo, por fase. A cor diz se a combinação é esperada para a fase. Clique numa célula para ver os projetos na Fila de ação.</p>
       <div class="gp-matrix" data-draw="matriz" data-source="matriz" role="grid" aria-label="Matriz de fase por faixa de consumo de horas"></div>
@@ -433,14 +437,8 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
         <span><i class="gp-sq" data-zone="bad"></i>Crítico</span>
       </div>
     </div>
-        <div class="gp-card" id="card_alertas" data-embeddable>
-        <h3>Alertas mais frequentes</h3>
-        <p class="gp-sub">Quantos projetos disparam cada regra. Um projeto pode ter vários alertas.</p>
-        <div class="gp-chart short" data-draw="alertas_bar" data-source="alertas"></div>
-      </div>
-      </div>
-      <div class="ec-delivery-grid">
-        <div class="gp-card" id="card_scatter" data-embeddable>
+
+    <div class="gp-card" id="card_scatter" data-embeddable>
       <h3>Consumo de horas × andamento</h3>
       <p class="gp-sub">Cada ponto é um projeto ativo, do tamanho das horas planejadas. Acima da diagonal o projeto gasta horas mais rápido do que avança; acima da linha de 100% já estourou.</p>
       <div class="gp-ctrl">
@@ -460,7 +458,8 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
         <span><i class="gp-sw" data-fase="4"></i>Paralisado</span>
       </div>
     </div>
-        <div class="gp-card" id="card_golive" data-embeddable>
+
+    <div class="gp-card" id="card_golive" data-embeddable>
       <h3>Data de go-live × consumo de horas</h3>
       <p class="gp-sub">Cada ponto é um projeto ativo, na data do último go-live, do tamanho das horas planejadas. Os projetos sem data de go-live ficam na faixa “Sem go-live”, à direita, na mesma escala de consumo. À esquerda da linha da data-base o go-live já deveria ter acontecido: ponto cheio ali é go-live vencido e ainda pendente. Ponto vazado é go-live realizado.</p>
       <p class="gp-muted"><b data-draw="gl_venc" data-source="golive_kpi" data-field="vencidos_pendentes" data-row="0">—</b> go-lives vencidos e pendentes · <b data-draw="gl_real" data-source="golive_kpi" data-field="realizados" data-row="0">—</b> realizados · <b data-draw="gl_prox" data-source="golive_kpi" data-field="proximos_60" data-row="0">—</b> nos próximos 60 dias · <b data-draw="gl_sem" data-source="golive_kpi" data-field="sem_data" data-row="0">—</b> sem data de go-live (faixa à direita)</p>
@@ -475,25 +474,17 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
         <span><i class="gp-sw" style="background:var(--superficie-3);border:1px dashed var(--linha)"></i>Faixa “Sem go-live”: projeto sem data cadastrada</span>
       </div>
     </div>
-      </div>
-    </div>
 
-    <div class="ec-module ec-learning">
-      <div class="ec-module-heading">
-        <h2>Governança e aprendizado</h2>
-        <span>Evolução dos dados e dos projetos encerrados</span>
+    <div class="gp-two">
+      <div class="gp-card" id="card_alertas" data-embeddable>
+        <h3>Alertas mais frequentes</h3>
+        <p class="gp-sub">Quantos projetos disparam cada regra. Um projeto pode ter vários alertas.</p>
+        <div class="gp-chart short" data-draw="alertas_bar" data-source="alertas"></div>
       </div>
-      <div class="ec-learning-grid">
-        <div class="gp-card" id="card_qualidade" data-embeddable>
-      <h3>Qualidade do dado</h3>
-      <p class="gp-sub">Problemas de cadastro no Salesforce. Ficam fora da pontuação de risco para não esconder os riscos reais de entrega; corrigir o cadastro faz o projeto sair desta lista na próxima carga. Clique num item para ver os projetos.</p>
-      <div data-draw="qualidade" data-source="qualidade"></div>
-    </div>
-        <div class="gp-card" id="card_aprend" data-embeddable>
+      <div class="gp-card" id="card_aprend" data-embeddable>
         <h3>Aprendizado dos encerrados</h3>
         <p class="gp-sub">Consumo final de horas dos <span data-draw="ap_n" data-source="aprendizado" data-field="n" data-row="0">—</span> projetos encerrados: média de <span data-draw="ap_media" data-source="aprendizado" data-field="consumo_medio" data-row="0">—</span>, com <span data-draw="ap_sobra" data-source="aprendizado" data-field="horas_nao_usadas" data-row="0">—</span> não consumidas. Mostra a precisão das estimativas e a eficiência entregue.</p>
         <div class="gp-chart short" data-draw="hist_fech" data-source="hist_fech"></div>
-      </div>
       </div>
     </div>
   </section>
@@ -1569,6 +1560,12 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
     g.append('text').attr('x', lw - 8).attr('y', bh / 2 + 4).attr('text-anchor', 'end').text(label);
     g.append('rect').attr('x', lw).attr('height', bh).attr('rx', 3).attr('width', (r) => Math.max(1, x(val(r)))).style('fill', opts.color || dash.colors[0]);
     g.append('text').attr('x', (r) => lw + x(val(r)) + 6).attr('y', bh / 2 + 4).style('fill', 'var(--color-fg)').text((r) => fInt(val(r)));
+    if (opts.onClick) {
+      g.style('cursor', 'pointer').attr('tabindex', 0).attr('role', 'button').attr('aria-label', (r) => label(r) + ': ' + fInt(val(r)) + '. Ver os projetos')
+        .on('click', (ev, r) => opts.onClick(r)).on('keydown', (ev, r) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); opts.onClick(r); } });
+      g.append('title').text((r) => 'Clique para ver os ' + fInt(val(r)) + ' projetos');
+      g.on('mouseenter', function () { d3.select(this).select('rect').style('opacity', 0.75); }).on('mouseleave', function () { d3.select(this).select('rect').style('opacity', 1); });
+    }
   };
   const errOr = (el, d, msg) => { if (d.status === 'error') { el.replaceChildren(); const p = document.createElement('p'); p.className = 'gp-err'; p.textContent = msg; el.appendChild(p); return true; } if (d.status !== 'ok' || !d.data) { el.textContent = '—'; return true; } return false; };
 
@@ -1576,7 +1573,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
     const d = dash.data('alertas');
     if (errOr(el, d, 'Não foi possível calcular os alertas.')) return;
     if (!d.data.length) { el.textContent = 'Nenhum alerta no filtro atual.'; return; }
-    hbars(el, d.data, (r) => r.alerta, (r) => r.projetos, {aria: 'Projetos por alerta', color: 'var(--cds-chart-status-critical)'});
+    hbars(el, d.data, (r) => r.alerta, (r) => r.projetos, {aria: 'Projetos por alerta', color: 'var(--cds-chart-status-critical)', onClick: (r) => abrirAlerta(r.alerta)});
   });
   dash.draw('hist_fech', (el) => {
     const d = dash.data('hist_fech');
@@ -1621,7 +1618,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
   const msgRow = (tb, cols, txt, err) => { const tr = document.createElement('tr'); const c = td(tr, txt); c.colSpan = cols; if (err) c.className = 'gp-err'; tb.appendChild(tr); };
   const consumoCell = (v) => { const s = document.createElement('span'); s.textContent = fPct0(v); if (v > 100) s.style.color = 'var(--color-bad)'; else if (v >= 90) s.style.color = 'var(--color-warn)'; return s; };
 
-  let busca = '', ordem = 'prioridade', soAlerta = true;
+  let busca = '', ordem = 'prioridade', soAlerta = true, filtroAlerta = null;
   document.querySelectorAll('#busca').forEach((i) => i.addEventListener('input', () => { busca = i.value.trim().toLowerCase(); dash.draw('fila'); dash.draw('fila_n'); }));
   document.querySelectorAll('#ordem').forEach((s) => s.addEventListener('change', () => { ordem = s.value; dash.draw('fila'); }));
   document.querySelectorAll('#so_alerta').forEach((c) => c.addEventListener('change', () => { soAlerta = c.checked; dash.draw('fila'); dash.draw('fila_n'); }));
@@ -1630,6 +1627,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
     if (d.status !== 'ok') return null;
     let rs = d.data.filter((r) => r.na_fila && (!soAlerta || r.n_alertas > 0));
     if (busca) rs = rs.filter((r) => (r.projeto + ' ' + r.cliente).toLowerCase().includes(busca));
+    if (filtroAlerta) rs = rs.filter((r) => (r.alertas || '').split(' · ').includes(filtroAlerta));
     const key = ordem;
     if (key === 'agenda_futura') { const h = (r) => { const a = alocDe(r); return a ? a.horas_futuras || 0 : -1; }; return rs.sort((a, b) => h(b) - h(a) || b.prioridade - a.prioridade); }
     return rs.sort((a, b) => key === 'prioridade' ? (b.prioridade - a.prioridade || b.score - a.score) : key === 'score' ? (b.score - a.score || b.prioridade - a.prioridade) : ((b[key] || 0) - (a[key] || 0)));
@@ -1639,7 +1637,38 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
     if (!window.GP_aloc) { el.textContent = ''; return; }
     el.textContent = window.GP_alocRef ? '· Agenda do LG Conecta de ' + fData(window.GP_alocRef) + ' (horas por projeto e consultor como a tela Projetos do Conecta mostra).' : '· Agenda do LG Conecta ainda não carregada.';
   });
-  dash.draw('fila_n', (el) => { const rs = filaRows(); el.textContent = rs ? rs.length + (rs.length === 1 ? ' projeto' : ' projetos') + ' na fila' : '—'; });
+  dash.draw('fila_n', (el) => {
+    const rs = filaRows(); el.replaceChildren(document.createTextNode(rs ? rs.length + (rs.length === 1 ? ' projeto' : ' projetos') + ' na fila' : '—'));
+    if (filtroAlerta) {
+      const chip = document.createElement('span'); chip.className = 'gp-chip';
+      chip.appendChild(document.createTextNode(' · só o alerta “' + filtroAlerta + '” '));
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'gp-chip-x'; x.textContent = 'limpar ×'; x.onclick = () => { filtroAlerta = null; dash.draw('fila'); dash.draw('fila_n'); };
+      chip.appendChild(x); el.appendChild(chip);
+    }
+  });
+  // Alertas mais frequentes → janela por cima com os projetos do alerta
+  const abrirAlerta = (alerta) => {
+    const dlg = document.getElementById('dlg_alerta'); const d = dash.data('sel'); if (!dlg || d.status !== 'ok') return;
+    const rs = d.data.filter((r) => (r.alertas || '').split(' · ').includes(alerta)).sort((a, b) => b.prioridade - a.prioridade);
+    dlg.querySelector('.gp-dlg-tit').replaceChildren(tag(alerta, SEV[alerta] || 'info'));
+    const g = (window.GP_GLOSS || {}); const regra = (g['Fila de ação|Alertas'] || {}).x || '';
+    const trecho = regra.split('. ').find((t) => t.startsWith(alerta.replace(' (até 100 h)', '') + ':')) || '';
+    dlg.querySelector('.gp-dlg-sub').textContent = fInt(rs.length) + (rs.length === 1 ? ' projeto' : ' projetos') + ' no filtro atual, do mais prioritário para o menos.' + (trecho ? ' Regra: ' + trecho.split(':').slice(1).join(':').trim().replace(/\.?$/, '.') : '');
+    const tb = dlg.querySelector('tbody'); tb.replaceChildren();
+    rs.forEach((r) => {
+      const tr = document.createElement('tr');
+      const pc = td(tr, '', 'gp-proj'); const b = document.createElement('div'); b.textContent = r.projeto; pc.appendChild(b); const c = document.createElement('div'); c.className = 'gp-muted'; c.textContent = r.cliente || ''; pc.appendChild(c);
+      td(tr, L.format(',.1f')(r.prioridade), 'num'); td(tr, r.gp); td(tr, r.fase);
+      td(tr, consumoCell(r.pct_consumo), 'num'); td(tr, fInt(r.saldo_horas), 'num');
+      const f = td(tr, r.fat_pendente ? fBRL(r.fat_pendente) : '—', 'num'); if (r.fat_pendente && ['Em encerramento','Encerrado'].includes(r.fase)) f.style.color = 'var(--color-bad)';
+      const ac = td(tr, ''); (r.alertas || '').split(' · ').filter((a) => a && a !== alerta).forEach((a) => ac.appendChild(tag(a, SEV[a] || 'info'))); if (!ac.childNodes.length) ac.textContent = '—';
+      td(tr, r.acao || '—', 'gp-acao');
+      tb.appendChild(tr);
+    });
+    dlg.querySelector('.gp-dlg-fila').onclick = () => { dlg.close(); filtroAlerta = alerta; busca = ''; document.querySelectorAll('#busca').forEach((i) => { i.value = ''; }); showTab('fila'); dash.draw('fila'); dash.draw('fila_n'); };
+    dlg.querySelector('.gp-dlg-body').scrollTop = 0;
+    dlg.showModal();
+  };
   dash.draw('fila', (tb) => {
     tb.replaceChildren();
     const d = dash.data('sel');
