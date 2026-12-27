@@ -109,6 +109,48 @@ a{color:var(--azul)}
 .gp-dlg-body th:nth-child(1){width:19%}.gp-dlg-body th:nth-child(2){width:6%}.gp-dlg-body th:nth-child(3){width:10%}.gp-dlg-body th:nth-child(4){width:9%}.gp-dlg-body th:nth-child(5){width:7%}.gp-dlg-body th:nth-child(6){width:7%}.gp-dlg-body th:nth-child(7){width:11%}.gp-dlg-body th:nth-child(8){width:14%}.gp-dlg-body th:nth-child(9){width:17%}.gp-dlg-body .gp-tag{white-space:normal;text-align:left}
 .gp-dlg-x:focus{outline:none}.gp-dlg-x:focus-visible{outline:2px solid var(--azul)}
 .gp-chip{color:var(--color-fg)}.gp-chip-x{border:0;background:none;color:var(--azul,#1f4fd1);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
+
+/* ---------- Fila de ação em cartões ---------- */
+.fc-oculto{display:none !important}
+.fc-vis{display:inline-flex;border:1px solid var(--linha,#d9deea);border-radius:999px;overflow:hidden;align-self:flex-end;height:36px}
+.fc-vb{border:0;background:#fff;padding:0 14px;font:inherit;font-size:13px;font-weight:700;color:var(--tinta-2,#55607a);cursor:pointer}
+.fc-vb.on{background:var(--azul,#2253cc);color:#fff}
+.fc-band{margin:18px 0 6px}
+.fc-bh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;cursor:pointer;user-select:none;border:1px solid transparent}
+.fc-bh h4{margin:0;font:400 20px/1 var(--fonte-titulo,'Bebas Neue'),sans-serif;letter-spacing:.02em}
+.fc-bh .fc-bn{font-weight:700}.fc-bh .fc-bs{color:var(--color-fg-muted);font-size:13px}
+.fc-bh .fc-chev{margin-left:auto;font-size:13px;color:var(--color-fg-muted)}
+.fc-band.bad .fc-bh{background:#FDECEC;border-color:#F5C2C2}.fc-band.bad h4{color:#B42318}
+.fc-band.warn .fc-bh{background:#FFF6E0;border-color:#F3DB9C}.fc-band.warn h4{color:#8A5A00}
+.fc-band.info .fc-bh{background:#EEF2FA;border-color:#D5DDEE}.fc-band.info h4{color:#2E3B5E}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:12px;margin-top:10px;align-items:start}
+.fc-band.fechada .fc-grid{display:none}
+.fc{background:#fff;border:1px solid var(--linha,#e3e7f0);border-left:5px solid #C9D1E0;border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0}
+.fc:hover{box-shadow:0 4px 16px rgba(20,40,90,.10)}
+.fc.bad{border-left-color:#D92D20}.fc.warn{border-left-color:#E5A000}.fc.info{border-left-color:#8FA3C8}
+.fc-top{display:flex;gap:10px;align-items:flex-start}
+.fc-pr{flex:none;min-width:44px;text-align:center;border-radius:10px;background:#F1F4FA;padding:4px 6px;font-weight:700;font-size:15px;line-height:1.1}
+.fc-pr small{display:block;font-size:9.5px;font-weight:700;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.04em}
+.fc-nome{font-weight:700;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.fc-sub{font-size:12px;color:var(--color-fg-muted);margin-top:2px}
+.fc-sub b{color:var(--color-fg);font-weight:700}
+.fc-met{display:grid;grid-template-columns:1.9fr 1fr 1fr 1.1fr;gap:10px;align-items:end}
+.fc-m{min-width:0}.fc-m .k{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--color-fg-muted)}
+.fc-m .v{font-size:15px;font-weight:700;white-space:nowrap}
+.fc-bar{position:relative;height:7px;border-radius:4px;background:#EDF0F6;margin-top:3px;overflow:hidden}
+.fc-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.fc-bars .lin{display:grid;grid-template-columns:58px 1fr 40px;gap:6px;align-items:center;font-size:12px}
+.fc-bars .lin span:last-child{text-align:right;font-weight:700}
+.fc-tend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;background:#F7F9FD;border-radius:8px;padding:6px 8px}
+.fc-tend .rot{font-weight:700;color:var(--color-fg-muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+.fc-t{border-radius:999px;padding:2px 8px;background:#fff;border:1px solid #DDE3EE;white-space:nowrap}
+.fc-t.ruim{color:#B42318;border-color:#F5C2C2;background:#FFF5F5}.fc-t.bom{color:#067647;border-color:#ABEFC6;background:#F3FBF6}.fc-t.atn{color:#8A5A00;border-color:#F3DB9C;background:#FFFBEF}
+.fc-al{display:flex;flex-wrap:wrap;gap:4px}
+.fc-dec{border-radius:10px;background:#EEF3FF;border:1px solid #D3DEFA;padding:7px 10px;font-size:13px}
+.fc-dec b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--azul,#2253cc);margin-bottom:2px}
+.fc-det{font-size:12.5px;color:var(--color-fg);border-top:1px dashed #DDE3EE;padding-top:8px;display:none;line-height:1.45}
+.fc.aberto .fc-det{display:block}.fc-det p{margin:0 0 6px}
+@media (max-width:640px){.fc-grid{grid-template-columns:1fr}.fc-met{grid-template-columns:1fr 1fr}}
 </style>
 <script src="assets/d3.v7.min.js"></script>
 <script src="assets/painel-runtime.js"></script>
@@ -494,7 +536,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
   <section class="gp-sec" id="fila" hidden>
     <div class="gp-card" id="card_fila">
       <h3>Fila de ação priorizada</h3>
-      <p class="gp-sub">Projetos ordenados pela prioridade: a gravidade dos alertas (maior peso + metade dos demais) multiplicada pelo tamanho do projeto em R$ (1 + 2·log₁₀(1 + tamanho ÷ R$ 100 mil)). Assim um contrato grande em risco vem antes de um pequeno com muitos alertas. Clique numa linha para ler o último acompanhamento.</p>
+      <p class="gp-sub">Projetos ordenados pela prioridade: a gravidade dos alertas (maior peso + metade dos demais) multiplicada pelo tamanho do projeto em R$ (1 + 2·log₁₀(1 + tamanho ÷ R$ 100 mil)). Assim um contrato grande em risco vem antes de um pequeno com muitos alertas. Os cartões vêm agrupados por urgência (Agir agora, Atenção, Acompanhar), com a tendência desde a última carga; clique num cartão para ler o último acompanhamento, as datas e a agenda do Conecta. O botão Tabela volta à visão em colunas.</p>
       <div class="gp-ctrl">
         <label>Buscar projeto ou cliente<input class="gp-input" id="busca" type="search" placeholder="nome do projeto ou cliente"></label>
         <label>Ordenar por
@@ -507,12 +549,15 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
             <option value="tamanho">Tamanho do projeto (R$)</option>
             <option value="saldo_horas">Saldo de horas</option>
             <option value="agenda_futura">Agenda futura (Conecta)</option>
+            <option value="tend_apontadas">Horas apontadas desde a última carga</option>
           </select>
         </label>
+        <div class="fc-vis" role="group" aria-label="Visão da fila"><button type="button" class="fc-vb on" data-vis="cartoes">Cartões</button><button type="button" class="fc-vb" data-vis="tabela">Tabela</button></div>
         <label class="inline"><input type="checkbox" id="so_alerta" checked> Só com alerta</label>
       </div>
-      <p class="gp-muted"><span data-draw="fila_n">—</span> <span data-draw="aloc_aviso"></span></p>
-      <div class="gp-tablewrap">
+      <p class="gp-muted"><span data-draw="fila_n">—</span> <span data-draw="aloc_aviso"></span> <span data-draw="tend_aviso"></span></p>
+      <div id="fila_cards" data-draw="fila_cards" data-source="sel"></div>
+      <div class="gp-tablewrap fc-oculto" id="fila_tabela">
         <table class="gp-table" data-source="sel" data-row-key="projeto" aria-label="Fila de ação">
           <thead><tr>
             <th data-field="projeto">Projeto</th>
@@ -1636,9 +1681,9 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
   const consumoCell = (v) => { const s = document.createElement('span'); s.textContent = fPct0(v); if (v > 100) s.style.color = 'var(--color-bad)'; else if (v >= 90) s.style.color = 'var(--color-warn)'; return s; };
 
   let busca = '', ordem = 'prioridade', soAlerta = true, filtroAlerta = null;
-  document.querySelectorAll('#busca').forEach((i) => i.addEventListener('input', () => { busca = i.value.trim().toLowerCase(); dash.draw('fila'); dash.draw('fila_n'); }));
-  document.querySelectorAll('#ordem').forEach((s) => s.addEventListener('change', () => { ordem = s.value; dash.draw('fila'); }));
-  document.querySelectorAll('#so_alerta').forEach((c) => c.addEventListener('change', () => { soAlerta = c.checked; dash.draw('fila'); dash.draw('fila_n'); }));
+  document.querySelectorAll('#busca').forEach((i) => i.addEventListener('input', () => { busca = i.value.trim().toLowerCase(); dash.draw('fila'); dash.draw('fila_n'); dash.draw('fila_cards'); }));
+  document.querySelectorAll('#ordem').forEach((s) => s.addEventListener('change', () => { ordem = s.value; dash.draw('fila'); dash.draw('fila_cards'); }));
+  document.querySelectorAll('#so_alerta').forEach((c) => c.addEventListener('change', () => { soAlerta = c.checked; dash.draw('fila'); dash.draw('fila_n'); dash.draw('fila_cards'); }));
   const filaRows = () => {
     const d = dash.data('sel');
     if (d.status !== 'ok') return null;
@@ -1646,9 +1691,112 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
     if (busca) rs = rs.filter((r) => (r.projeto + ' ' + r.cliente).toLowerCase().includes(busca));
     if (filtroAlerta) rs = rs.filter((r) => (r.alertas || '').split(' · ').includes(filtroAlerta));
     const key = ordem;
+    if (key === 'tend_apontadas') { const h = (r) => { const t = tendDe(r); return t ? (r.horas_apontadas || 0) - (+t.horas_apontadas || 0) : -1e9; }; return rs.sort((a, b) => h(b) - h(a) || b.prioridade - a.prioridade); }
     if (key === 'agenda_futura') { const h = (r) => { const a = alocDe(r); return a ? a.horas_futuras || 0 : -1; }; return rs.sort((a, b) => h(b) - h(a) || b.prioridade - a.prioridade); }
     return rs.sort((a, b) => key === 'prioridade' ? (b.prioridade - a.prioridade || b.score - a.score) : key === 'score' ? (b.score - a.score || b.prioridade - a.prioridade) : ((b[key] || 0) - (a[key] || 0)));
   };
+  const tendDe = (r) => window.GP_tend && window.GP_tend.map ? (window.GP_tend.map[r.projeto] || null) : null;
+  let visFila = 'cartoes';
+  try { visFila = localStorage.getItem('gp_vis_fila') || 'cartoes'; } catch (e) { /* armazenamento indisponível */ }
+  const aplicarVis = () => {
+    document.querySelectorAll('.fc-vb').forEach((b) => b.classList.toggle('on', b.dataset.vis === visFila));
+    const c = document.getElementById('fila_cards'), t = document.getElementById('fila_tabela');
+    if (c) c.classList.toggle('fc-oculto', visFila !== 'cartoes'); if (t) t.classList.toggle('fc-oculto', visFila !== 'tabela');
+  };
+  document.querySelectorAll('.fc-vb').forEach((b) => b.addEventListener('click', () => { visFila = b.dataset.vis; try { localStorage.setItem('gp_vis_fila', visFila); } catch (e) { /* sem armazenamento */ } aplicarVis(); }));
+  aplicarVis();
+  const fechadas = {};
+  const nivel = (r) => { const al = (r.alertas || '').split(' · ').filter(Boolean); return al.some((a) => SEV[a] === 'bad') ? 'bad' : al.some((a) => SEV[a] === 'warn') ? 'warn' : 'info'; };
+  const tendChips = (r) => {
+    const T = window.GP_tend, out = [];
+    if (!T) return [['carregando…', '']];
+    if (!T.ref) return [['sem carga anterior para comparar', '']];
+    const t = tendDe(r);
+    if (!t) return [['novo na carteira desde ' + fData(T.ref), 'atn']];
+    const dAp = (r.horas_apontadas || 0) - (+t.horas_apontadas || 0);
+    const dSal = (r.saldo_horas || 0) - (+t.saldo_horas_fat || 0);
+    const dCon = (r.pct_consumo || 0) - (+t.pct_consumo || 0);
+    const dFat = (r.fat_pendente || 0) - (+t.fat_pendente || 0);
+    if (t.fase && t.fase !== r.fase) out.push(['fase: ' + t.fase + ' → ' + r.fase, 'bom']);
+    if (Math.abs(dAp) >= 0.5) out.push(['+' + fInt(dAp) + ' h apontadas', dAp > 0 && r.saldo_horas < 0 ? 'ruim' : '']);
+    if (Math.abs(dSal) >= 0.5) out.push(['saldo ' + (dSal > 0 ? '▲ +' : '▼ ') + fInt(Math.abs(dSal)) + ' h', dSal > 0 ? 'bom' : (r.saldo_horas < 0 ? 'ruim' : '')]);
+    if (Math.abs(dCon) >= 0.5) out.push(['consumo ' + (dCon > 0 ? '+' : '') + L.format(',.1f')(dCon) + ' pts', dCon > 0 && r.pct_consumo > 90 ? 'ruim' : '']);
+    if (t.termino && r.termino && t.termino !== r.termino) { const dd = Math.round((Date.parse(r.termino) - Date.parse(t.termino)) / 86400000); out.push(['término ' + (dd > 0 ? 'adiado +' : 'antecipado ') + fInt(dd) + ' dias (' + fData(t.termino) + ' → ' + fData(r.termino) + ')', dd > 0 ? 'ruim' : 'bom']); }
+    if (Math.abs(dFat) >= 1) out.push([dFat < 0 ? 'faturou ' + fBRL(-dFat) : '+' + fBRL(dFat) + ' a faturar', dFat < 0 ? 'bom' : 'atn']);
+    if (!out.length) out.push(['sem movimento desde ' + fData(T.ref), ['Em andamento', 'Em planejamento', 'Homologação'].includes(r.fase) ? 'atn' : '']);
+    return out;
+  };
+  dash.draw('tend_aviso', (el) => { const T = window.GP_tend; el.textContent = T && T.ref ? '· Tendência: comparação com a carga de ' + fData(T.ref) + (T.dias ? ' (' + T.dias + (T.dias === 1 ? ' dia' : ' dias') + ' antes)' : '') + '.' : ''; });
+  dash.draw('fila_cards', (el) => {
+    el.replaceChildren();
+    const d = dash.data('sel');
+    if (d.status === 'error') { el.textContent = 'Não foi possível carregar os projetos.'; return; }
+    const rs = filaRows();
+    if (!rs) { el.textContent = '—'; return; }
+    if (!rs.length) { el.textContent = 'Nenhum projeto com os filtros atuais.'; return; }
+    const mk = (tg, cls, txt) => { const x = document.createElement(tg); if (cls) x.className = cls; if (txt !== undefined) x.textContent = txt; return x; };
+    const BANDAS = [['bad', 'Agir agora', 'algum alerta grave: estouro, saldo negativo, faturamento atrasado, saúde em risco, encerramento travado'], ['warn', 'Atenção', 'alertas de atenção: prazo, go-live, consumo alto, homologação longa'], ['info', 'Acompanhar', 'só avisos ou sem alerta']];
+    BANDAS.forEach(([nv, titulo, explica]) => {
+      const lista = rs.filter((r) => nivel(r) === nv);
+      if (!lista.length) return;
+      const band = mk('section', 'fc-band ' + nv + (fechadas[nv] ?? (nv === 'info') ? ' fechada' : ''));
+      const bh = mk('div', 'fc-bh'); bh.setAttribute('role', 'button'); bh.tabIndex = 0;
+      bh.appendChild(mk('h4', '', titulo + ' (' + lista.length + ')'));
+      const fat = d3.sum(lista, (r) => r.fat_pendente || 0), neg = d3.sum(lista, (r) => r.saldo_horas < 0 ? -r.saldo_horas : 0);
+      const tam = d3.sum(lista, (r) => r.tamanho || 0);
+      bh.appendChild(mk('span', 'fc-bs', fBRL(tam) + ' em contratos · ' + fBRL(fat) + ' a faturar/atrasado · ' + fInt(neg) + ' h além do saldo'));
+      bh.title = explica;
+      const chev = mk('span', 'fc-chev', band.classList.contains('fechada') ? 'mostrar ▾' : 'recolher ▴'); bh.appendChild(chev);
+      const alternar = () => { band.classList.toggle('fechada'); fechadas[nv] = band.classList.contains('fechada'); chev.textContent = fechadas[nv] ? 'mostrar ▾' : 'recolher ▴'; };
+      bh.addEventListener('click', alternar); bh.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); } });
+      band.appendChild(bh);
+      const grid = mk('div', 'fc-grid');
+      lista.forEach((r) => {
+        const c = mk('article', 'fc ' + nv); c.tabIndex = 0; c.setAttribute('data-key', enc(r.projeto));
+        // topo
+        const top = mk('div', 'fc-top');
+        const pr = mk('div', 'fc-pr', L.format(',.1f')(r.prioridade)); pr.prepend(mk('small', '', 'prior.')); pr.title = 'Gravidade ' + L.format(',.1f')(r.gravidade) + ' × tamanho ' + fBRL(r.tamanho); top.appendChild(pr);
+        const nm = mk('div', ''); nm.style.minWidth = '0';
+        nm.appendChild(mk('div', 'fc-nome', r.projeto));
+        const sub = mk('div', 'fc-sub'); const gpb = mk('b', '', r.gp || '—'); sub.appendChild(document.createTextNode((r.cliente ? r.cliente + ' · ' : ''))); sub.appendChild(gpb);
+        sub.appendChild(document.createTextNode(' · ' + r.fase + (r.dias_na_fase !== null ? ' há ' + fInt(r.dias_na_fase) + ' dias' : '') + ' · saúde ' + (r.saude || 'não registrada')));
+        nm.appendChild(sub); top.appendChild(nm); c.appendChild(top);
+        // métricas
+        const met = mk('div', 'fc-met');
+        const bars = mk('div', 'fc-m fc-bars');
+        const barra = (rot, v, cor) => { const l = mk('div', 'lin'); l.appendChild(mk('span', '', rot)); const b = mk('div', 'fc-bar'); const i = mk('i'); i.style.width = Math.min(100, Math.max(0, v || 0)) + '%'; i.style.background = cor; b.appendChild(i); l.appendChild(b); l.appendChild(mk('span', '', v === null || v === undefined ? '—' : fPct0(v))); return l; };
+        bars.appendChild(barra('Consumo', r.pct_consumo, r.pct_consumo > 100 ? '#D92D20' : r.pct_consumo >= 90 ? '#E5A000' : '#2253CC'));
+        bars.appendChild(barra('Prazo', r.pct_prazo, r.pct_prazo > 100 ? '#D92D20' : '#8FA3C8'));
+        met.appendChild(bars);
+        const m = (k, v, cor, tit) => { const x = mk('div', 'fc-m'); x.appendChild(mk('div', 'k', k)); const vv = mk('div', 'v', v); if (cor) vv.style.color = cor; x.appendChild(vv); if (tit) x.title = tit; met.appendChild(x); };
+        m('Saldo', fH(r.saldo_horas), r.saldo_horas < 0 ? 'var(--color-bad)' : '');
+        const atr = r.fat_pendente && ['Em encerramento', 'Encerrado'].includes(r.fase);
+        m(atr ? 'Fat. atrasado' : 'A faturar', r.fat_pendente ? fBRL(r.fat_pendente) : (r.fat_pendente_nulo ? 'não inf.' : '—'), atr ? 'var(--color-bad)' : '');
+        const al = alocDe(r);
+        m('Agenda futura', !window.GP_aloc ? '…' : (!al || !(al.projetos_conecta || []).length) ? '—' : fH(al.horas_futuras) + ' · ' + al.consultores_futuros + ' cons.', al && al.situacao && al.situacao !== 'OK' ? 'var(--color-warn)' : '', al && al.situacao && al.situacao !== 'OK' ? al.situacao : 'LG Conecta');
+        c.appendChild(met);
+        // tendência
+        const tdv = mk('div', 'fc-tend'); tdv.appendChild(mk('span', 'rot', 'Desde a última carga'));
+        tendChips(r).forEach(([t, cls]) => tdv.appendChild(mk('span', 'fc-t ' + cls, t)));
+        c.appendChild(tdv);
+        // alertas
+        if (r.alertas) { const a = mk('div', 'fc-al'); r.alertas.split(' · ').forEach((x) => a.appendChild(tag(x, SEV[x] || 'info'))); c.appendChild(a); }
+        // decisão
+        if (r.acao) { const dc = mk('div', 'fc-dec'); dc.appendChild(mk('b', '', 'Próxima ação sugerida')); dc.appendChild(document.createTextNode(r.acao)); c.appendChild(dc); }
+        // detalhe ao clicar
+        const det = mk('div', 'fc-det');
+        det.appendChild(mk('p', '', r.resumo ? 'Último acompanhamento: ' + r.resumo : 'Sem acompanhamento registrado no Salesforce.'));
+        det.appendChild(mk('p', '', 'Início ' + fData(r.inicio) + ' · Término ' + fData(r.termino) + (r.termino_original && r.desvio_prazo ? ' (original ' + fData(r.termino_original) + ', ' + (r.desvio_prazo > 0 ? '+' : '') + fInt(r.desvio_prazo) + ' dias)' : '') + ' · Planejadas ' + fH(r.horas_planejadas) + ' · Apontadas ' + fH(r.horas_apontadas) + ' · Tamanho ' + fBRL(r.tamanho)));
+        if (al && (al.detalhe || []).length) det.appendChild(mk('p', 'gp-muted', 'Agenda no Conecta (' + (al.projetos_conecta || []).join(' + ') + '): ' + al.detalhe.map((x) => x.consultor + ' ' + fH(x.horas) + (x.futuras ? ' (' + fH(x.futuras) + ' a partir de hoje)' : '') + (x.terceiro ? ' [terceiro]' : '')).join(' · ')));
+        if (r.qualidade) det.appendChild(mk('p', 'gp-muted', 'Qualidade do dado: ' + r.qualidade));
+        c.appendChild(det);
+        const abrir = () => c.classList.toggle('aberto');
+        c.addEventListener('click', abrir); c.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); abrir(); } });
+        grid.appendChild(c);
+      });
+      band.appendChild(grid); el.appendChild(band);
+    });
+  });
   const alocDe = (r) => window.GP_aloc ? (window.GP_aloc[r.projeto] || null) : null;
   dash.draw('aloc_aviso', (el) => {
     if (!window.GP_aloc) { el.textContent = ''; return; }
@@ -1659,7 +1807,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
     if (filtroAlerta) {
       const chip = document.createElement('span'); chip.className = 'gp-chip';
       chip.appendChild(document.createTextNode(' · só o alerta “' + filtroAlerta + '” '));
-      const x = document.createElement('button'); x.type = 'button'; x.className = 'gp-chip-x'; x.textContent = 'limpar ×'; x.onclick = () => { filtroAlerta = null; dash.draw('fila'); dash.draw('fila_n'); };
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'gp-chip-x'; x.textContent = 'limpar ×'; x.onclick = () => { filtroAlerta = null; dash.draw('fila'); dash.draw('fila_n'); dash.draw('fila_cards'); };
       chip.appendChild(x); el.appendChild(chip);
     }
   });
@@ -1682,7 +1830,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
       td(tr, r.acao || '—', 'gp-acao');
       tb.appendChild(tr);
     });
-    dlg.querySelector('.gp-dlg-fila').onclick = () => { dlg.close(); filtroAlerta = alerta; busca = ''; document.querySelectorAll('#busca').forEach((i) => { i.value = ''; }); showTab('fila'); dash.draw('fila'); dash.draw('fila_n'); };
+    dlg.querySelector('.gp-dlg-fila').onclick = () => { dlg.close(); filtroAlerta = alerta; busca = ''; document.querySelectorAll('#busca').forEach((i) => { i.value = ''; }); showTab('fila'); dash.draw('fila'); dash.draw('fila_n'); dash.draw('fila_cards'); };
     dlg.querySelector('.gp-dlg-body').scrollTop = 0;
     dlg.showModal();
   };
@@ -1897,6 +2045,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 <script src="assets/agenda.js"></script>
 <script src="assets/previsao.js"></script>
 <script src="assets/alocacao.js"></script>
+<script src="assets/tendencia.js"></script>
 <script src="assets/glossario.js"></script>
 <script src="assets/info-campos.js"></script>
 <script src="assets/exportar.js"></script>
