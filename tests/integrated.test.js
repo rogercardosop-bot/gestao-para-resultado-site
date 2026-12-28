@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const V=require('../assets/maestrai-integrated-core.js'),C=require('../assets/maestrai-intelligence-core.js');
+const A={projeto:'Projeto Águia',cliente:'Cliente A',gp:'GP 1',fase:'Em andamento',pct_consumo:120,saldo_horas:-150,codigos:'ESTOURO',prioridade:20},B={projeto:'Beta',cliente:'B',gp:'GP 2',fase:'Homologação',pct_consumo:60,saldo_horas:40,codigos:'',prioridade:1},X={projeto:'Encerrado',gp:'GP 2',fase:'Encerrado'};
+assert.deepEqual(V.search([A,B,X],'aguia cliente'),[A]);assert.deepEqual(V.search([A,B],'GP 2'),[B]);assert.equal(V.matrix([A,B,X]).groups[0].cells.find(x=>x.phase==='Em andamento').critical.length,1);
+const snaps=[{...A,data_base:'2026-12-01',pct_consumo:90,saldo_horas_fat:10},{...B,data_base:'2026-12-01',pct_consumo:110,saldo_horas_fat:-120},{...X,fase:'Homologação',data_base:'2026-12-01'},{projeto:'NAO_AUTORIZADO',data_base:'2026-12-01',fase:'Em andamento',pct_consumo:200,saldo_horas_fat:-1000}];
+const diff=V.digest([A,B,X],snaps,'2026-12-01','2026-12-27');assert.deepEqual(diff.entered,[A]);assert.deepEqual(diff.recovered,[B]);assert.deepEqual(diff.closed,[X]);assert.equal(diff.paired,2);
+assert.equal(V.digest([A],snaps,'2026-12-27','2026-12-27').status,'same');assert.equal(V.digest([A],[],'2026-12-01','2026-12-27').status,'unavailable');assert.equal(V.digest([A],snaps,null,'2026-12-27').status,'first');assert.equal(V.digest([{...A,pct_consumo:null}],snaps,'2026-12-01','2026-12-27').paired,0);
+const agenda=[{gp:'GP 1',profissional:'C',mes:'2026-12-01',horas:80},{gp:'GP 2',profissional:'C',mes:'2026-12-01',horas:40},{gp:'GP 1',profissional:'C',mes:'2027-01-01',horas:40},{gp:'GP 1',profissional:'D',mes:'2027-01-01',horas:20}];
+const heat=V.capacityGrid(agenda,'2026-12',{gp:'GP 1'},{'2026-12|C':100,'2027-01|C':80},'lideranca');assert.equal(heat.rows[0].cells[0].pct,120);assert.equal(heat.rows[0].cells[0].tone,'bad');assert.equal(heat.rows[0].cells[1].pct,50);assert.equal(heat.rows[1].cells[1].tone,'unknown');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');assert.equal((html.match(/data-v4-area="/g)||[]).length,5);assert.equal((html.match(/class="gp-tab v4-subtab"/g)||[]).length,14);assert.equal(new Set([...html.matchAll(/class="gp-tab v4-subtab"[^>]+data-tab="([^"]+)"/g)].map(x=>x[1])).size,14);
+console.log('PASS: five areas / 14 tabs, scoped search, risk heatmap, dated insights, unavailable data and capacity heatmap.');

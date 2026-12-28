@@ -170,6 +170,7 @@ a{color:var(--azul)}
 <script src="assets/supabase.min.js"></script>
 <script src="assets/maestrai-theme.js?v=3"></script>
 <link rel="stylesheet" href="assets/maestrai-intelligence.css?v=3">
+<link rel="stylesheet" href="assets/maestrai-integrated.css?v=4.0.1">
 </head>
 <body>
 <main class="login" id="login">
@@ -222,30 +223,11 @@ a{color:var(--azul)}
 <div id="dash-root" class="mx-app" hidden>
 <nav class="mx-side" aria-label="Menu principal">
   <div class="marca"><img src="assets/marca/maestrai.png" alt="MaestrAI"><span class="titulo">Gestão para Resultado</span></div>
-  <div class="mx-grupo" role="tablist" aria-label="Inteligência e resultados">
-    <p>INTELIGÊNCIA</p>
-    <button type="button" class="gp-tab mx-item mi-nav" role="tab" data-tab="cockpit" aria-selected="true"><span class="mi-nav-icon" aria-hidden="true">◈</span>Cockpit executivo</button>
-    <button type="button" class="gp-tab mx-item mi-nav" role="tab" data-tab="acoes" aria-selected="false"><span class="mi-nav-icon" aria-hidden="true">✓</span>Decisões e ações</button>
-    <button type="button" class="gp-tab mx-item mi-nav" role="tab" data-tab="evolucao" aria-selected="false"><span class="mi-nav-icon" aria-hidden="true">↗</span>Metas e evolução</button>
-    <button type="button" class="gp-tab mx-item mi-nav" role="tab" data-tab="financeiro" aria-selected="false"><span class="mi-nav-icon" aria-hidden="true">$</span>Inteligência financeira</button>
-    <button type="button" class="gp-tab mx-item mi-nav" role="tab" data-tab="capacidade" aria-selected="false"><span class="mi-nav-icon" aria-hidden="true">▦</span>Capacidade e alocação</button>
-    <button type="button" class="gp-tab mx-item mi-nav" role="tab" data-tab="simulacao" aria-selected="false"><span class="mi-nav-icon" aria-hidden="true">⎇</span>Simulador de cenários</button>
-  </div>
-  <div class="mx-grupo" role="tablist" aria-label="Seções do painel">
-    <p>DIAGNÓSTICO E OPERAÇÃO</p>
-    <button class="gp-tab mx-item" role="tab" data-tab="visao" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Diagnóstico da carteira</button>
-    <button class="gp-tab mx-item" role="tab" data-tab="fila" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg>Fila de ação</button>
-    <button class="gp-tab mx-item" role="tab" data-tab="encerramento" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Encerramento</button>
-    <button class="gp-tab mx-item" role="tab" data-tab="gps" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/></svg>Por GP</button>
-    <button class="gp-tab mx-item" role="tab" data-tab="frentes" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg>Frentes</button>
-    <button class="gp-tab mx-item" role="tab" data-tab="faturavel" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Faturável × não faturável</button>
-    <button class="gp-tab mx-item" role="tab" data-tab="agenda" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/></svg>Agenda dos consultores</button>
-    <button class="gp-tab mx-item" role="tab" data-tab="previsao" aria-selected="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Previsão e próximos 90 dias</button>
-  </div>
+  <div class="mx-grupo v4-primary" aria-label="Áreas de gestão"><button type="button" class="mx-item v4-area" data-v4-area="executivo" data-v4-default="cockpit" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Visão Executiva</span></button><button type="button" class="mx-item v4-area" data-v4-area="portfolio" data-v4-default="visao" aria-current="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3z"/></svg><span>Gestão do Portfólio</span></button><button type="button" class="mx-item v4-area" data-v4-area="financas" data-v4-default="financeiro" aria-current="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l14-4v4M17 13h4"/></svg><span>Inteligência Financeira</span></button><button type="button" class="mx-item v4-area" data-v4-area="pessoas" data-v4-default="capacidade" aria-current="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a7 7 0 0 1 14 0v1M17 5a4 4 0 0 1 0 7M18 15a5 5 0 0 1 4 5"/></svg><span>Pessoas e Capacidade</span></button><button type="button" class="mx-item v4-area" data-v4-area="decisoes" data-v4-default="fila" aria-current="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg><span>Central de Decisões</span></button></div>
   <div class="mx-grupo" role="tablist" aria-label="Geral">
-    <p>GERAL</p>
+    <p>CONTA</p>
     <button class="gp-tab mx-item" role="tab" data-tab="acessos" aria-selected="false" id="tab-acessos" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 11-3.3M16 19l2 2 4-4"/></svg>Gestão de acessos</button>
-    <button type="button" class="mx-item" id="app-sair"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Sair</button>
+    <button type="button" class="mx-item" id="v4-preferences" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="var(--mi-panel)"/><circle cx="16" cy="12" r="2" fill="var(--mi-panel)"/><circle cx="11" cy="17" r="2" fill="var(--mi-panel)"/></svg>Preferências</button><button type="button" class="mx-item" id="app-sair"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Sair</button>
   </div>
   <div class="mx-dados">
     <span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>
@@ -259,7 +241,7 @@ a{color:var(--azul)}
   <header class="mx-card mx-topo">
     <div class="mx-carteira"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg><span>Carteira EP 2.2</span><small id="st-escopo"></small></div>
     <div class="mi-theme" role="group" aria-label="Tema visual"><button type="button" data-mi-theme="light" aria-pressed="true">☀ Claro</button><button type="button" data-mi-theme="dark" aria-pressed="false">☾ Escuro</button></div>
-    <div class="mx-quem"><span class="mx-avatar" id="st-avatar" aria-hidden="true">·</span><span><b id="st-nome">—</b><span id="st-user">—</span></span></div>
+    <div class="v4-header-tools"><button type="button" id="v4-search" class="v4-tool" aria-haspopup="dialog" title="Buscar projeto, cliente, GP ou tela"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button><button type="button" id="v4-meeting" class="v4-tool" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span>Reunião</span></button></div><div class="mx-quem"><span class="mx-avatar" id="st-avatar" aria-hidden="true">·</span><span><b id="st-nome">—</b><span id="st-user">—</span></span></div>
   </header>
   <div class="mx-conteudo">
     <div class="aviso-velho" id="aviso-dado-velho" role="alert" hidden></div>
@@ -437,6 +419,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 .ag-aviso.ag-aviso-ok{background:#EEF8F2;border-color:#9FD3B5}
 </style>
 <div class="gp-wrap" data-read lang="pt-BR">
+<div id="v4-area-bar" class="v4-area-bar"><div class="v4-area-head"><div><p id="v4-breadcrumb" class="v4-crumb">Visão Executiva / Cockpit</p><h2 id="v4-area-title">Visão Executiva</h2></div><button type="button" id="v4-pin-view" class="v4-tool" aria-pressed="false" title="Favoritar tela">☆ Favoritar tela</button></div><div class="v4-subtabs" data-v4-group="executivo" role="tablist" aria-label="Visão Executiva"><button type="button" class="gp-tab v4-subtab" role="tab" aria-controls="cockpit" data-tab="cockpit" aria-selected="true">Cockpit</button><button type="button" class="gp-tab v4-subtab" role="tab" aria-controls="evolucao" data-tab="evolucao" aria-selected="false">Metas e evolução</button><button class="gp-tab v4-subtab" role="tab" aria-controls="previsao" data-tab="previsao" aria-selected="false">Previsões 90 dias</button><button type="button" class="gp-tab v4-subtab" role="tab" aria-controls="simulacao" data-tab="simulacao" aria-selected="false">Simulação</button></div><div class="v4-subtabs" data-v4-group="portfolio" role="tablist" aria-label="Gestão do Portfólio" hidden><button class="gp-tab v4-subtab" role="tab" aria-controls="visao" data-tab="visao" aria-selected="false">Carteira consolidada</button><button class="gp-tab v4-subtab" role="tab" aria-controls="gps" data-tab="gps" aria-selected="false">Por GP</button><button class="gp-tab v4-subtab" role="tab" aria-controls="frentes" data-tab="frentes" aria-selected="false">Por frente</button><button class="gp-tab v4-subtab" role="tab" aria-controls="encerramento" data-tab="encerramento" aria-selected="false">Encerramento</button></div><div class="v4-subtabs" data-v4-group="financas" role="tablist" aria-label="Inteligência Financeira" hidden><button type="button" class="gp-tab v4-subtab" role="tab" aria-controls="financeiro" data-tab="financeiro" aria-selected="false">Visão financeira</button><button class="gp-tab v4-subtab" role="tab" aria-controls="faturavel" data-tab="faturavel" aria-selected="false">Faturável × não faturável</button></div><div class="v4-subtabs" data-v4-group="pessoas" role="tablist" aria-label="Pessoas e Capacidade" hidden><button type="button" class="gp-tab v4-subtab" role="tab" aria-controls="capacidade" data-tab="capacidade" aria-selected="false">Capacidade e alocações</button><button class="gp-tab v4-subtab" role="tab" aria-controls="agenda" data-tab="agenda" aria-selected="false">Agenda dos consultores</button></div><div class="v4-subtabs" data-v4-group="decisoes" role="tablist" aria-label="Central de Decisões" hidden><button class="gp-tab v4-subtab" role="tab" aria-controls="fila" data-tab="fila" aria-selected="false">Fila de prioridades</button><button type="button" class="gp-tab v4-subtab" role="tab" aria-controls="acoes" data-tab="acoes" aria-selected="false">Planos de ação</button></div><div id="v4-filter-status" class="v4-filter-status" aria-live="polite"></div></div>
   <header id="topo">
     <h1 class="gp-title">Carteira EP 2.2 — gestão de projetos</h1>
     <p class="gp-lede" id="lede">Dos <b data-draw="k_ativos" data-source="kpi" data-field="ativos" data-row="0">—</b> projetos ativos, <b data-draw="k_vermelho" data-source="kpi" data-field="em_vermelho" data-row="0">—</b> têm risco grave (estouro, saldo negativo acima de 100 h, saúde em risco, encerramento travado ou faturamento atrasado). O consumo está em <b data-draw="k_consumo" data-source="kpi" data-field="consumo_pond" data-row="0">—</b> do plano aprovado e <b data-draw="k_consumo_esc" data-source="kpi" data-field="consumo_escopo" data-row="0">—</b> do escopo vendido; <b data-draw="k_vencidos" data-source="kpi" data-field="vencidos" data-row="0">—</b> têm término vencido e <b data-draw="k_enc_travado" data-source="kpi" data-field="enc_travado" data-row="0">—</b> estão em encerramento há mais de 60 dias.</p>
@@ -461,8 +444,8 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
     <button class="gp-btn" id="btn_reset" type="button">Limpar filtros</button>
     <span class="gp-chip" data-draw="filtro"></span>
   </div>
-<section class="gp-sec mi-sec" id="cockpit"><header class="mi-hero"><div><span class="mi-kicker">MAESTRAI · INTELIGÊNCIA</span><h1>Cockpit executivo</h1><p>Desempenho, exposição e decisões da carteira em uma única visão.</p></div><div class="mi-hero-aside"><span>DATA DA CARTEIRA</span><strong data-mi-base>—</strong><small data-mi-scope>Carregando escopo…</small></div></header><div class="mi-content" id="mi-cockpit" aria-live="polite"><p class="mi-empty">Aguardando os dados autorizados da carteira.</p></div></section>
-<section class="gp-sec mi-sec" id="acoes" hidden><header class="mi-hero"><div><span class="mi-kicker">MAESTRAI · INTELIGÊNCIA</span><h1>Central de decisões</h1><p>Transforme sinais de risco em compromissos, prazos, evidências e resultados.</p></div><div class="mi-hero-aside"><span>DATA DA CARTEIRA</span><strong data-mi-base>—</strong><small data-mi-scope>Carregando escopo…</small></div></header><div class="mi-content" id="mi-acoes" aria-live="polite"><p class="mi-empty">Aguardando os dados autorizados da carteira.</p></div></section>
+<section class="gp-sec mi-sec" id="cockpit"><header class="mi-hero"><div><span class="mi-kicker">MAESTRAI · INTELIGÊNCIA</span><h1>Cockpit executivo</h1><p>Desempenho, exposição e decisões da carteira em uma única visão.</p></div><div class="mi-hero-aside"><span>DATA DA CARTEIRA</span><strong data-mi-base>—</strong><small data-mi-scope>Carregando escopo…</small></div></header><div id="v4-cockpit-tools" class="v4-cockpit-tools"></div><div id="v4-digest" class="v4-digest"></div><div class="mi-content" id="mi-cockpit" aria-live="polite"><p class="mi-empty">Aguardando os dados autorizados da carteira.</p></div></section>
+<section class="gp-sec mi-sec" id="acoes" hidden><header class="mi-hero"><div><span class="mi-kicker">MAESTRAI · INTELIGÊNCIA</span><h1>Central de decisões</h1><p>Transforme sinais de risco em compromissos, prazos, evidências e resultados.</p></div><div class="mi-hero-aside"><span>DATA DA CARTEIRA</span><strong data-mi-base>—</strong><small data-mi-scope>Carregando escopo…</small></div></header><div class="mi-content" id="mi-acoes" aria-live="polite"><p class="mi-empty">Aguardando os dados autorizados da carteira.</p></div><div id="v4-learning"></div></section>
 <section class="gp-sec mi-sec" id="evolucao" hidden><header class="mi-hero"><div><span class="mi-kicker">MAESTRAI · INTELIGÊNCIA</span><h1>Metas e evolução</h1><p>Compare períodos, acompanhe tendências e avalie a efetividade das intervenções.</p></div><div class="mi-hero-aside"><span>DATA DA CARTEIRA</span><strong data-mi-base>—</strong><small data-mi-scope>Carregando escopo…</small></div></header><div class="mi-content" id="mi-evolucao" aria-live="polite"><p class="mi-empty">Aguardando os dados autorizados da carteira.</p></div></section>
 <section class="gp-sec mi-sec" id="financeiro" hidden><header class="mi-hero"><div><span class="mi-kicker">MAESTRAI · INTELIGÊNCIA</span><h1>Inteligência financeira</h1><p>Exposição de faturamento, consumo não faturável e estimativas transparentes.</p></div><div class="mi-hero-aside"><span>DATA DA CARTEIRA</span><strong data-mi-base>—</strong><small data-mi-scope>Carregando escopo…</small></div></header><div class="mi-content" id="mi-financeiro" aria-live="polite"><p class="mi-empty">Aguardando os dados autorizados da carteira.</p></div></section>
 <section class="gp-sec mi-sec" id="capacidade" hidden><header class="mi-hero"><div><span class="mi-kicker">MAESTRAI · INTELIGÊNCIA</span><h1>Capacidade e alocação</h1><p>Confronte a agenda autorizada com a capacidade líquida informada por consultor.</p></div><div class="mi-hero-aside"><span>DATA DA CARTEIRA</span><strong data-mi-base>—</strong><small data-mi-scope>Carregando escopo…</small></div></header><div class="mi-content" id="mi-capacidade" aria-live="polite"><p class="mi-empty">Aguardando os dados autorizados da carteira.</p></div></section>
@@ -482,6 +465,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
       <div class="gp-card gp-tile is-warn" id="t_qual" data-embeddable><div class="gp-k">Qualidade do dado</div><div class="gp-v" data-draw="t_qual" data-source="kpi" data-field="qualidade_n" data-row="0">—</div><div class="gp-n">projetos ativos com cadastro incompleto (ver abaixo)</div></div>
     </div>
 
+    <div id="v4-risk-matrix"></div>
     <div class="gp-card" id="card_qualidade" data-embeddable>
       <h3>Qualidade do dado</h3>
       <p class="gp-sub">Problemas de cadastro no Salesforce. Ficam fora da pontuação de risco para não esconder os riscos reais de entrega; corrigir o cadastro faz o projeto sair desta lista na próxima carga. Clique num item para ver os projetos.</p>
@@ -800,7 +784,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
       <div class="ag-aviso" id="ag-aviso" role="note"></div>
       <div class="gp-bar">
         <label id="ag-gp-wrap">GP que pediu a agenda<select class="dash-select" id="ag-gp"><option value="">Todos os GPs</option></select></label>
-        <span class="gp-muted" id="ag-filtro-global" hidden>Filtro de GP do painel aplicado. Use “Limpar filtros” na Visão geral para ver todos.</span>
+        <span class="gp-muted" id="ag-filtro-global" hidden>Filtro de GP do painel aplicado. Use “Limpar filtros” na barra compartilhada para ver todos.</span>
         <label>Meses à frente<select class="dash-select" id="ag-meses"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">12 meses</option></select></label>
       </div>
       <div class="gp-tiles">
@@ -1523,6 +1507,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
       .attr('r', (r) => Math.min(rr2(r.horas_planejadas), r[xKey] === null ? B / 2 - 4 : 99))
       .style('fill', (r) => r[xKey] === null ? ROSA : corFase(r.fase)).style('fill-opacity', (r) => r[xKey] === null ? 0.8 : 0.7)
       .style('stroke', (r) => r[xKey] === null ? ROSA_B : 'var(--color-bg)').style('stroke-width', (r) => r[xKey] === null ? 1.5 : 1).style('cursor', 'pointer')
+      .attr('tabindex', 0).attr('aria-label', (r) => r.projeto + ', abrir visão 360°')
       .on('mousemove', (ev, r) => {
         const [px, py] = d3.pointer(ev, el);
         tip.replaceChildren();
@@ -1539,7 +1524,8 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
         tip.style.top = Math.max(0, py - 10) + 'px';
       })
       .on('mouseleave', () => { tip.hidden = true; })
-      .on('click', (ev, r) => { dash.setParams({gp: r.gp}); showTab('fila'); });
+      .on('click', (ev, r) => { if (window.MI4_openProject) window.MI4_openProject(r.projeto); else { dash.setParams({gp: r.gp}); showTab('fila'); } })
+      .on('keydown', (ev, r) => { if ((ev.key === 'Enter' || ev.key === ' ') && window.MI4_openProject) { ev.preventDefault(); window.MI4_openProject(r.projeto); } });
     const lsd = document.getElementById('leg_semdata'); if (lsd) lsd.hidden = !semData.length;
     if (!reduced && !animou && todos.length) { animou = true; dots.style('opacity', 0).transition().duration(500).style('opacity', 1); }
   });
@@ -1623,7 +1609,8 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
         tip.style.top = Math.max(0, py - 10) + 'px';
       })
       .on('mouseleave', () => { tip.hidden = true; })
-      .on('click', (ev, r) => { dash.setParams({gp: r.gp}); showTab('fila'); });
+      .on('click', (ev, r) => { if (window.MI4_openProject) window.MI4_openProject(r.projeto); else { dash.setParams({gp: r.gp}); showTab('fila'); } })
+      .on('keydown', (ev, r) => { if ((ev.key === 'Enter' || ev.key === ' ') && window.MI4_openProject) { ev.preventDefault(); window.MI4_openProject(r.projeto); } });
     if (!reduced && !animouGl) { animouGl = true; dots.style('opacity', 0).transition().duration(500).style('opacity', 1); }
   });
 
@@ -2069,6 +2056,9 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 <script src="assets/info-campos.js"></script>
 <script src="assets/exportar.js"></script>
 <script src="assets/maestrai-intelligence-core.js?v=3"></script>
-<script src="assets/maestrai-intelligence.js?v=3"></script>
+<script src="assets/maestrai-intelligence.js?v=4.0.1"></script>
+<script src="assets/maestrai-integrated-core.js?v=4.0.1"></script>
+<script src="assets/maestrai-integrated.js?v=4.0.1"></script>
+<dialog class="v4-dialog" id="v4-modal" aria-labelledby="v4-modal-title"><header class="v4-modal-head"><div><small id="v4-modal-kicker">MaestrAI</small><h2 id="v4-modal-title"></h2></div><button type="button" id="v4-modal-close" class="v4-tool" aria-label="Fechar janela">✕</button></header><div id="v4-modal-content" class="v4-modal-content"></div></dialog>
 </body>
 </html>
