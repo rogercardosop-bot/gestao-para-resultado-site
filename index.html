@@ -170,7 +170,7 @@ a{color:var(--azul)}
 <script src="assets/supabase.min.js"></script>
 <script src="assets/maestrai-theme.js?v=3"></script>
 <link rel="stylesheet" href="assets/maestrai-intelligence.css?v=3">
-<link rel="stylesheet" href="assets/maestrai-integrated.css?v=4.0.1">
+<link rel="stylesheet" href="assets/maestrai-integrated.css?v=4.0.3">
 </head>
 <body>
 <main class="login" id="login">
@@ -450,7 +450,7 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
   <!-- VISÃO GERAL -->
   <section class="gp-sec" id="visao" hidden>
     <div class="gp-tiles">
-      <div class="gp-card gp-tile" id="t_ativos" data-embeddable><div class="gp-k">Projetos ativos</div><div class="gp-v" data-draw="t_ativos" data-source="kpi" data-field="ativos" data-row="0">—</div><div class="gp-n">exclui encerrados e cancelados</div></div>
+      <div class="gp-card gp-tile" id="t_ativos" data-embeddable><div class="gp-k">Projetos ativos</div><div class="gp-v" data-draw="t_ativos" data-source="kpi" data-field="ativos" data-row="0">—</div><div class="gp-n">Fases ativas no recorte atual</div><div id="rec-carteira" class="rec-carteira" hidden aria-live="polite"></div></div>
       <div class="gp-card gp-tile" id="t_consumo" data-embeddable><div class="gp-k">Consumo de horas</div><div class="gp-v" data-draw="t_consumo" data-source="kpi" data-field="consumo_pond" data-row="0">—</div><div class="gp-n">do plano aprovado · <b data-draw="t_consumo_esc" data-source="kpi" data-field="consumo_escopo" data-row="0">—</b> do escopo vendido</div></div>
       <div class="gp-card gp-tile" id="t_saldo" data-embeddable><div class="gp-k">Saldo de horas faturáveis</div><div class="gp-v" data-draw="t_saldo" data-source="kpi" data-field="saldo_horas" data-row="0">—</div><div class="gp-n">líquido; <span data-draw="t_saldo_neg_n" data-source="kpi" data-field="saldo_neg_n" data-row="0">—</span> projetos negativos somam <span data-draw="t_saldo_neg_h" data-source="kpi" data-field="saldo_neg_h" data-row="0">—</span></div></div>
       <div class="gp-card gp-tile is-bad" id="t_estouro" data-embeddable><div class="gp-k">Estouro de horas (&gt;100%)</div><div class="gp-v" data-draw="t_estouro" data-source="kpi" data-field="estouro" data-row="0">—</div><div class="gp-n">consumo &gt; 100% · mais <span data-draw="t_saldo_neg_al" data-source="kpi" data-field="saldo_neg_alerta" data-row="0">—</span> com saldo negativo</div></div>
@@ -2049,13 +2049,14 @@ tr.gp-total td{font-weight:700;border-top:2px solid var(--linha);background:var(
 <script src="assets/previsao.js"></script>
 <script src="assets/alocacao.js"></script>
 <script src="assets/tendencia.js"></script>
-<script src="assets/glossario.js"></script>
-<script src="assets/info-campos.js"></script>
+<script src="assets/glossario.js?v=4.0.3"></script>
+<script src="assets/info-campos.js?v=4.0.3"></script>
 <script src="assets/exportar.js"></script>
 <script src="assets/maestrai-intelligence-core.js?v=3"></script>
 <script src="assets/maestrai-intelligence.js?v=4.0.1"></script>
 <script src="assets/maestrai-integrated-core.js?v=4.0.1"></script>
 <script src="assets/maestrai-integrated.js?v=4.0.1"></script>
+<script src="assets/maestrai-reconciliation.js?v=4.0.3"></script>
 <dialog class="v4-dialog" id="v4-modal" aria-labelledby="v4-modal-title"><header class="v4-modal-head"><div><small id="v4-modal-kicker">MaestrAI</small><h2 id="v4-modal-title"></h2></div><button type="button" id="v4-modal-close" class="v4-tool" aria-label="Fechar janela">✕</button></header><div id="v4-modal-content" class="v4-modal-content"></div></dialog>
 </body>
 </html>
