@@ -2,7 +2,7 @@
    1) Ordenação: clicar no cabeçalho de qualquer coluna ordena a tabela (de novo inverte).
       Mantém a linha de detalhe junto da linha do projeto e a linha Total no fim.
       A ordem escolhida continua valendo quando o painel redesenha a tabela.
-   2) "i" amarelo: sempre visível nos campos documentados (cabeçalho, indicador ou quadro);
+   2) "i" amarelo: aparece ao parar o mouse num campo (cabeçalho, indicador ou quadro);
       clicar abre a explicação: o que mostra, de onde vem, o que tem e o cálculo. Textos em assets/glossario.js. */
 (function () {
   'use strict';
@@ -12,22 +12,21 @@
     '.gpi-host{position:relative}',
     '.gpi{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:5px;border-radius:50%;',
     'background:#FFF4B8;border:1px solid #E6C64C;color:#7A5B00;font:italic 700 11px/1 Georgia,serif;cursor:pointer;vertical-align:middle;',
-    'opacity:1;transition:background .12s;padding:0;flex:none}',
+    'opacity:0;transition:opacity .12s;padding:0;flex:none}',
     '.gpi-host:hover .gpi,.gpi:focus-visible,.gpi.aberto{opacity:1}',
-    '.gpi:focus-visible{outline:2px solid var(--mi-accent,#2253cc);outline-offset:2px}',
-    '@media (hover:none){.gpi{opacity:1}}',
+    '@media (hover:none){.gpi{opacity:.75}}',
     '.gpi:hover{background:#FFE97A}',
     'th.gpi-sort{cursor:pointer;user-select:none;white-space:nowrap}',
     'th.gpi-sort:hover{color:var(--color-fg,#111)}',
     'th .gpi-seta{display:inline-block;width:10px;margin-left:3px;font-size:10px;color:var(--color-fg-muted,#888);opacity:.35}',
     'th.gpi-sort:hover .gpi-seta{opacity:.8}',
     'th[aria-sort=ascending] .gpi-seta,th[aria-sort=descending] .gpi-seta{opacity:1;color:var(--azul,#1f4fd1)}',
-    '.gpi-pop{position:fixed;box-sizing:border-box;z-index:9999;width:min(380px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:var(--mi-panel,#FFFDF0);border:1px solid var(--linha,#E6C64C);border-radius:10px;',
-    'box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px 14px 10px;font:400 13px/1.45 Carlito,Calibri,system-ui,sans-serif;color:var(--tinta,#2b2b2b);text-transform:none;letter-spacing:0;text-align:left;white-space:normal}',
-    '.gpi-pop h4{margin:0 22px 6px 0;font:700 14px/1.3 Carlito,Calibri,system-ui,sans-serif;color:var(--tinta,#5c4500)}',
-    '.gpi-pop dl{margin:0}.gpi-pop dt{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--tinta-mudo,#8a6d00);margin-top:7px}',
-    '.gpi-pop dd{margin:2px 0 0}.gpi-pop dd.calc{font-size:12.5px;background:var(--mi-accent-soft,#FFF4C4);color:var(--tinta,#2b2b2b);border-radius:6px;padding:6px 8px}',
-    '.gpi-pop .gpi-x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;line-height:1;color:var(--tinta-mudo,#8a6d00);cursor:pointer}'
+    '.gpi-pop{position:absolute;z-index:9999;max-width:380px;min-width:260px;background:#FFFDF0;border:1px solid #E6C64C;border-radius:10px;',
+    'box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px 14px 10px;font:400 13px/1.45 Carlito,Calibri,system-ui,sans-serif;color:#2b2b2b;text-transform:none;letter-spacing:0;text-align:left;white-space:normal}',
+    '.gpi-pop h4{margin:0 22px 6px 0;font:700 14px/1.3 Carlito,Calibri,system-ui,sans-serif;color:#5c4500}',
+    '.gpi-pop dl{margin:0}.gpi-pop dt{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#8a6d00;margin-top:7px}',
+    '.gpi-pop dd{margin:2px 0 0}.gpi-pop dd.calc{font-size:12.5px;background:#FFF4C4;border-radius:6px;padding:6px 8px}',
+    '.gpi-pop .gpi-x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;line-height:1;color:#8a6d00;cursor:pointer}'
   ].join('');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -39,12 +38,12 @@
 
   // ---------- popover ----------
   var pop = null, popDe = null;
-  function fechar() { if (pop) { pop.remove(); pop = null; } if (popDe) { popDe.classList.remove('aberto'); popDe.setAttribute('aria-expanded','false'); popDe = null; } }
+  function fechar() { if (pop) { pop.remove(); pop = null; } if (popDe) { popDe.classList.remove('aberto'); popDe = null; } }
   function abrir(btn, g) {
     var mesmo = popDe === btn; fechar(); if (mesmo) return;
-    pop = document.createElement('div'); pop.className = 'gpi-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', g.t); pop.setAttribute('tabindex','-1');
+    pop = document.createElement('div'); pop.className = 'gpi-pop'; pop.setAttribute('role', 'dialog');
     var h = document.createElement('h4'); h.textContent = g.t; pop.appendChild(h);
-    var x = document.createElement('button'); x.className = 'gpi-x'; x.type = 'button'; x.setAttribute('aria-label', 'Fechar'); x.textContent = '×'; x.onclick = function(){ fechar(); if(btn.isConnected) btn.focus(); }; pop.appendChild(x);
+    var x = document.createElement('button'); x.className = 'gpi-x'; x.type = 'button'; x.setAttribute('aria-label', 'Fechar'); x.textContent = '×'; x.onclick = fechar; pop.appendChild(x);
     var dl = document.createElement('dl');
     [['O que mostra', g.o], ['De onde vem', g.f], ['O que tem', g.c], ['Cálculo', g.x]].forEach(function (p) {
       if (!p[1]) return;
@@ -52,22 +51,21 @@
       if (p[0] === 'Cálculo') dd.className = 'calc';
       dl.appendChild(dt); dl.appendChild(dd);
     });
-    pop.appendChild(dl); var dialog = btn.closest('dialog[open]'); (dialog || document.body).appendChild(pop);
+    pop.appendChild(dl); document.body.appendChild(pop);
     var r = btn.getBoundingClientRect(), w = pop.offsetWidth, hh = pop.offsetHeight;
-    var left = Math.max(8, Math.min(r.left - 12, document.documentElement.clientWidth - w - 8));
-    var top = r.bottom + 6; if (top + hh > window.innerHeight - 8) top = Math.max(8, r.top - hh - 6);
+    var left = Math.min(Math.max(8, r.left + window.scrollX - 12), window.scrollX + document.documentElement.clientWidth - w - 8);
+    var top = r.bottom + window.scrollY + 6;
+    if (r.bottom + hh + 12 > window.innerHeight && r.top > hh + 12) top = r.top + window.scrollY - hh - 6;
     pop.style.left = left + 'px'; pop.style.top = top + 'px';
-    popDe = btn; btn.classList.add('aberto'); btn.setAttribute('aria-expanded','true'); pop.focus({preventScroll:true});
+    popDe = btn; btn.classList.add('aberto');
   }
   document.addEventListener('click', function (e) { if (pop && !pop.contains(e.target) && !e.target.closest('.gpi')) fechar(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop) { e.preventDefault(); e.stopPropagation(); var btn=popDe; fechar(); if(btn && btn.isConnected) btn.focus(); } }, true);
-  document.addEventListener('close',function(e){if(pop && e.target.contains(pop)) fechar();},true);
-  window.addEventListener('scroll',fechar,{passive:true});
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
   window.addEventListener('resize', fechar);
 
   function botaoInfo(g) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'gpi'; b.textContent = 'i';
-    b.setAttribute('aria-label', 'O que é: ' + g.t); b.setAttribute('aria-expanded','false'); b.title='Informações: '+g.t;
+    b.setAttribute('aria-label', 'O que é: ' + g.t);
     b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); abrir(b, g); });
     return b;
   }
@@ -139,7 +137,7 @@
       var txt = textoTh(th); if (!txt) return;
       th.classList.add('gpi-sort', 'gpi-host'); th.setAttribute('aria-sort', 'none'); th.title = th.title || 'Clique para ordenar';
       var seta = document.createElement('span'); seta.className = 'gpi-seta'; seta.textContent = '↕'; seta.setAttribute('aria-hidden', 'true');
-      var g = gloss(nome + '|' + txt) || (MES.test(txt) ? gloss(nome + '|#mes') : null) || gloss('col:' + txt);
+      var g = gloss(nome + '|' + txt) || (MES.test(txt) ? gloss(nome + '|#mes') : null);
       if (g) th.appendChild(botaoInfo(g));
       th.appendChild(seta);
       th.addEventListener('click', function (e) { if (e.target.closest('.gpi')) return; clicarCabecalho(t, th); });
@@ -154,37 +152,20 @@
   }
   function decorarQuadro(h) {
     if (h.dataset.gpi) return; h.dataset.gpi = '1';
-    var g = gloss('c:' + norm(h.textContent)) || gloss('mcard:' + norm(h.textContent)); if (!g) return;
+    var g = gloss('c:' + norm(h.textContent)); if (!g) return;
     h.classList.add('gpi-host'); h.appendChild(botaoInfo(g));
-  }
-
-  // Indicadores das novas áreas, títulos de gráficos, ficha 360°, conciliação
-  // e colunas dos novos quadros. Sem botões dentro de outros botões/labels.
-  function decorarNovo(el, prefixos) {
-    if (el.dataset.gpi || el.closest('button, label')) return;
-    var txt = textoTh(el), g = null;
-    for (var i=0;i<prefixos.length&&!g;i++) g=gloss(prefixos[i]+txt);
-    if (!g && el.matches('th') && /^\d{2}\/\d{4}$/.test(txt)) g=gloss('col:#mes');
-    if (!g) return;
-    el.dataset.gpi='1'; el.classList.add('gpi-host'); el.appendChild(botaoInfo(g));
   }
   function varrer(raiz) { ocupado = true; try { varrer0(raiz); } finally { if (obs) obs.takeRecords(); ocupado = false; } }
   function varrer0(raiz) {
     (raiz || document).querySelectorAll('table.gp-table').forEach(decorarTabela);
     (raiz || document).querySelectorAll('.gp-tile .gp-k').forEach(decorarIndicador);
     (raiz || document).querySelectorAll('.gp-card > h3').forEach(decorarQuadro);
-    (raiz || document).querySelectorAll('.mi-metric-label,.mi-score-info > strong,.mi-dimension .mi-row > span').forEach(function(e){decorarNovo(e,['m:','k:']);});
-    (raiz || document).querySelectorAll('.mi-cardhead > h2,.mi-card > h2,.mi-card > h3,.v4-insight h3,.v4-detail-card > h3,.v4-search-results > h3').forEach(function(e){decorarNovo(e,['mcard:','c:']);});
-    (raiz || document).querySelectorAll('.v4-field > span:first-child').forEach(function(e){decorarNovo(e,['p:','m:','col:']);});
-    (raiz || document).querySelectorAll('.mi-table thead th,.v4-table thead th').forEach(function(e){decorarNovo(e,['col:','p:','m:']);});
-    (raiz || document).querySelectorAll('.rec-label').forEach(function(e){decorarNovo(e,['k:']);});
   }
 
   // tabelas redesenhadas pelo painel: reaplica a ordem escolhida; cabeçalhos recriados ganham ordenação e "i"
   var pend = null, sujas = new Set();
   obs = new MutationObserver(function (muts) {
     if (ocupado) return;
-    if(popDe && !popDe.isConnected) fechar();
     muts.forEach(function (m) { var t = m.target.closest && m.target.closest('table.gp-table'); if (t) sujas.add(t); });
     clearTimeout(pend);
     pend = setTimeout(function () {

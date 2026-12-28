@@ -16,7 +16,7 @@
 
   function redesenhar() {
     if (!window.dash || !dash.draw) return;
-    ['fila', 'fila_n', 'aloc_aviso', 'fila_cards'].forEach(function (n) { try { dash.draw(n); } catch (e) { /* bloco ainda não registrado */ } });
+    ['fila', 'fila_n', 'aloc_aviso', 'fila_cards', 'agc'].forEach(function (n) { try { dash.draw(n); } catch (e) { /* bloco ainda não registrado */ } });
   }
 
   async function carregar() {
