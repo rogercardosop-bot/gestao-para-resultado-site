@@ -20,7 +20,7 @@
   function def(chaves, o) { [].concat(chaves).forEach(function (k) { G[k] = o; }); }
 
   // ---------- campos comuns de projeto (reaproveitados nas tabelas) ----------
-  var projeto = { t: 'Projeto', o: 'Nome do projeto no Salesforce, com o cliente embaixo.', f: SF + ' Campos Name e pnr_Account__c (conta).', c: 'Texto. Na Fila de ação, clicar na linha abre o último acompanhamento, datas, horas e a agenda do Conecta.' };
+  var projeto = { t: 'Projeto', o: 'Nome do projeto no Salesforce, com o cliente embaixo.', f: SF + ' Campos Name e pnr_Account__c (conta).', c: 'Texto. Clicar no nome (sublinhado, com ↗) abre o projeto no GIS (Salesforce) em nova aba. Na Fila de ação, clicar no resto da linha ou do cartão abre o último acompanhamento, as datas, as horas e a agenda do Conecta.', x: 'Link = https://lg.lightning.force.com/lightning/r/pnr_project__c/ + Id do projeto (campo Id do Salesforce, que vem na carga diária) + /view.' };
   var gp = { t: 'GP', o: 'Gerente de projeto responsável.', f: SF + ' Campo pnr_Project_Manager__c.', c: 'Nome do GP. Quem entra com perfil de GP só vê os projetos em que é o gerente.' };
   var fase = { t: 'Fase', o: 'Fase atual do projeto.', f: SF + ' Campo pnr_Stage__c.', c: 'Em planejamento, Em andamento, Homologação, Em encerramento, Paralisado, Encerrado ou Cancelado.' };
   var dias = { t: 'Dias na fase', o: 'Há quantos dias o projeto está na fase atual.', f: SF + ' Campo Dias_na_Fase__c.', c: 'Número de dias. “—” quando o Salesforce não informa.' };
